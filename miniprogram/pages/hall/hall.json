@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "展馆",
+  "usingComponents": {
+    "card-face": "/components/card-face/card-face"
+  }
+}

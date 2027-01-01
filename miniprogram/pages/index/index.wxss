@@ -1,0 +1,456 @@
+.home {
+    padding: 32rpx 32rpx 64rpx;
+}
+
+.hero {
+    position: relative;
+    box-sizing: border-box;
+    padding: 72rpx 40rpx 40rpx;
+    border-radius: 36rpx;
+    background: linear-gradient(165deg, #1A4A37 0%, #0F2E23 60%, #091F17 100%);
+    box-shadow: 0 16rpx 48rpx rgba(15, 46, 35, 0.25);
+    overflow: hidden;
+}
+
+.hero-arch {
+    position: absolute;
+    top: -160rpx;
+    right: -120rpx;
+    width: 420rpx;
+    height: 420rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.35);
+    border-radius: 50%;
+}
+
+.hero-kicker {
+    position: relative;
+    color: #C9A65C;
+    font-size: 22rpx;
+    letter-spacing: 6rpx;
+}
+
+.hero-title {
+    position: relative;
+    display: block;
+    margin-top: 18rpx;
+    color: #F4E7C6;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 60rpx;
+    font-weight: 600;
+    letter-spacing: 4rpx;
+}
+
+.hero-sub {
+    position: relative;
+    display: block;
+    margin-top: 16rpx;
+    color: rgba(233, 220, 188, 0.78);
+    font-size: 26rpx;
+    line-height: 1.7;
+}
+
+.hero-stats {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 44rpx;
+    padding: 24rpx 8rpx;
+    border-radius: 20rpx;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.stat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-num {
+    color: #F1D9A0;
+    font-size: 38rpx;
+    font-weight: 600;
+}
+
+.stat-label {
+    margin-top: 6rpx;
+    color: rgba(233, 220, 188, 0.65);
+    font-size: 20rpx;
+    letter-spacing: 2rpx;
+}
+
+.stat-divider {
+    width: 2rpx;
+    height: 44rpx;
+    background: rgba(201, 166, 92, 0.3);
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 48rpx;
+    padding: 0 8rpx;
+}
+
+.section-title {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 36rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.section-more {
+    color: #8A6A2F;
+    font-size: 24rpx;
+}
+
+.hall-list {
+    margin-top: 24rpx;
+}
+
+.hall-card {
+    display: flex;
+    align-items: center;
+    margin-bottom: 22rpx;
+    padding: 30rpx 28rpx;
+    border: 2rpx solid #E2D6B4;
+    border-radius: 26rpx;
+    background: #FBF6E8;
+    box-shadow: 0 6rpx 18rpx rgba(60, 48, 20, 0.06);
+}
+
+.hall-card--locked {
+    opacity: 0.62;
+}
+
+.hall-left {
+    display: flex;
+    width: 92rpx;
+    height: 92rpx;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    border: 2rpx solid #C9A65C;
+    border-radius: 50%;
+    background: #12382A;
+}
+
+.hall-index {
+    color: #F1D9A0;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.hall-index-label {
+    margin-top: 2rpx;
+    color: rgba(241, 217, 160, 0.7);
+    font-size: 16rpx;
+}
+
+.hall-main {
+    flex: 1;
+    margin-left: 24rpx;
+}
+
+.hall-name-row {
+    display: flex;
+    align-items: center;
+}
+
+.hall-name {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 36rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.hall-tag {
+    margin-left: 16rpx;
+    padding: 2rpx 14rpx;
+    border-radius: 999rpx;
+    background: #E9EEDC;
+    color: #2E5B44;
+    font-size: 20rpx;
+}
+
+.hall-tag--soon {
+    background: #EFE7D2;
+    color: #8C8171;
+}
+
+.hall-tagline {
+    display: block;
+    margin-top: 8rpx;
+    color: #4C6156;
+    font-size: 26rpx;
+}
+
+.hall-desc {
+    display: block;
+    margin-top: 4rpx;
+    color: #948A72;
+    font-size: 22rpx;
+}
+
+.hall-bar {
+    height: 8rpx;
+    margin-top: 14rpx;
+    border-radius: 999rpx;
+    background: #E9E1C6;
+    overflow: hidden;
+}
+
+.hall-bar-fill {
+    height: 100%;
+    border-radius: 999rpx;
+    background: linear-gradient(90deg, #C9A65C, #8A6A2F);
+}
+
+.hall-arrow {
+    margin-left: 12rpx;
+    color: #B5A57F;
+    font-size: 44rpx;
+}
+
+.draw-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 40rpx;
+    padding: 34rpx 32rpx;
+    border-radius: 26rpx;
+    background: linear-gradient(120deg, #7A5A22 0%, #A8823A 100%);
+    box-shadow: 0 10rpx 26rpx rgba(122, 90, 34, 0.3);
+}
+
+.draw-cta-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.draw-cta-title {
+    color: #FFF6DE;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 34rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.draw-cta-sub {
+    margin-top: 8rpx;
+    color: rgba(255, 246, 222, 0.78);
+    font-size: 22rpx;
+}
+
+.draw-cta-btn {
+    margin-left: 20rpx;
+    padding: 14rpx 28rpx;
+    border-radius: 999rpx;
+    background: #FFF3D6;
+    color: #6D4E1B;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+/* ── 每日签到 ── */
+.checkin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24rpx;
+    padding: 26rpx 28rpx;
+    border: 2rpx solid #E2D6B4;
+    border-radius: 26rpx;
+    background: #FBF6E8;
+    box-shadow: 0 6rpx 18rpx rgba(60, 48, 20, 0.06);
+}
+
+.checkin-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.checkin-title {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 32rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.checkin-sub {
+    margin-top: 8rpx;
+    color: #6E6450;
+    font-size: 24rpx;
+}
+
+.checkin-btn {
+    margin-left: 20rpx;
+    padding: 18rpx 40rpx;
+    border-radius: 999rpx;
+    background: linear-gradient(120deg, #12382A 0%, #1F5A41 100%);
+    box-shadow: 0 8rpx 20rpx rgba(15, 46, 35, 0.25);
+}
+
+.checkin-btn-text {
+    color: #F4E7C6;
+    font-size: 28rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.checkin-btn--done {
+    background: #EDE3C8;
+    box-shadow: none;
+}
+
+.checkin-btn--done .checkin-btn-text {
+    color: #8C8171;
+    font-weight: 400;
+}
+
+.rules-link {
+    margin-top: 16rpx;
+    padding: 0 8rpx;
+    text-align: right;
+}
+
+.rules-link-text {
+    color: #8A6A2F;
+    font-size: 24rpx;
+}
+
+/* ── 积分规则弹层 ── */
+.rule-list {
+    margin: 24rpx 0 8rpx;
+}
+
+.rule-row {
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #EEE4CB;
+}
+
+.rule-key {
+    display: block;
+    color: #12382A;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rule-val {
+    display: block;
+    margin-top: 6rpx;
+    color: #5C5647;
+    font-size: 25rpx;
+    line-height: 1.55;
+}
+
+.rule-note {
+    display: block;
+    margin-top: 14rpx;
+    color: #6E6450;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+/* ── 首次进入引导 ── */
+.guide-mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48rpx;
+    background: rgba(4, 12, 8, 0.78);
+}
+
+.guide-card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 46rpx 38rpx 38rpx;
+    border-radius: 32rpx;
+    background: #FBF6E8;
+    box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.4);
+    animation: guideIn 0.35s ease-out both;
+}
+
+.guide-kicker {
+    display: block;
+    color: #8A6A2F;
+    font-size: 22rpx;
+    letter-spacing: 4rpx;
+}
+
+.guide-step {
+    display: flex;
+    margin-top: 30rpx;
+}
+
+.guide-no {
+    flex-shrink: 0;
+    width: 52rpx;
+    height: 52rpx;
+    line-height: 52rpx;
+    text-align: center;
+    border-radius: 50%;
+    background: #12382A;
+    color: #F1D9A0;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 28rpx;
+}
+
+.guide-main {
+    display: flex;
+    flex-direction: column;
+    margin-left: 22rpx;
+}
+
+.guide-title {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 32rpx;
+    font-weight: 600;
+}
+
+.guide-desc {
+    margin-top: 8rpx;
+    color: #5C6B60;
+    font-size: 25rpx;
+    line-height: 1.6;
+}
+
+.guide-btn {
+    margin-top: 40rpx;
+    padding: 24rpx;
+    border-radius: 20rpx;
+    background: #12382A;
+    text-align: center;
+}
+
+.guide-btn-text {
+    color: #F4E7C6;
+    font-size: 30rpx;
+    letter-spacing: 4rpx;
+}
+
+@keyframes guideIn {
+    from {
+        opacity: 0;
+        transform: translateY(24rpx) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

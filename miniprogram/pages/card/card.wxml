@@ -1,0 +1,79 @@
+<view class="card-page" wx:if="{{card}}">
+    <view class="face-stage">
+        <view class="face-persp">
+            <view class="face-tilt {{tiltOn ? 'tilt--drag' : ''}}" style="transform: {{tiltTransform}};"
+                  catchtouchstart="onFaceTouchStart" catchtouchmove="onFaceTouchMove" catchtouchend="onFaceTouchEnd" catchtouchcancel="onFaceTouchEnd"
+                  bindtap="flipCard">
+                <view class="face-flip {{flipped ? 'face-flip--back' : ''}}">
+                    <view class="face-side face-front">
+                        <card-face card="{{card}}" hall-name="{{hallName}}" owned="{{owned}}" mode="full"></card-face>
+                    </view>
+                    <view class="face-side face-back" wx:if="{{canFlip}}">
+                        <card-face card="{{card}}" hall-name="{{hallName}}" owned="{{true}}" mode="full" side="back"></card-face>
+                    </view>
+                </view>
+            </view>
+            <view class="cf-holo" wx:if="{{canFlip && !flipped}}" style="opacity: {{holoOp}}; background-position: {{sheenPos}};"></view>
+            <view class="cf-sheen" wx:if="{{canFlip && !flipped}}" style="opacity: {{sheenOp}}; background-position: {{sheenPos}};"></view>
+        </view>
+    </view>
+    <view class="face-meta">
+        <text class="face-status">{{countText}}</text>
+        <text class="face-link" wx:if="{{!owned}}" bindtap="goDraw">去抽取卡面 ›</text>
+    </view>
+
+    <view class="knowledge">
+        <text class="knowledge-kicker">知识页 · 永久免费</text>
+        <text class="knowledge-question">{{card.question}}</text>
+        <text class="knowledge-summary">{{card.summary}}</text>
+
+        <view class="points-list">
+            <view class="point-item" wx:for="{{card.points}}" wx:key="term">
+                <view class="point-dot"></view>
+                <view class="point-main">
+                    <text class="point-term">{{item.term}}</text>
+                    <text class="point-desc">{{item.desc}}</text>
+                </view>
+            </view>
+        </view>
+
+        <text class="knowledge-label">延伸认识</text>
+        <view class="related-row">
+            <text class="related-chip" wx:for="{{card.related}}" wx:key="*this">{{item}}</text>
+        </view>
+        <text class="knowledge-note">No. {{card.no}} · {{hallName}}</text>
+    </view>
+
+    <view class="quiz" wx:if="{{quiz.length}}">
+        <view class="quiz-head">
+            <view class="quiz-head-left">
+                <text class="quiz-kicker">知识小测 · 答对得积分</text>
+                <text class="quiz-rule">每题首次答对 +{{quizPoints}} · 全部答对再 +{{quizBonus}}</text>
+                <text class="quiz-rule quiz-rule--warn">答错即公布答案并暂停答题 · 次日 04:00 解锁</text>
+            </view>
+            <text class="quiz-progress">{{quizSolved}}/{{quiz.length}}</text>
+        </view>
+        <view class="quiz-lock" wx:if="{{quizLocked}}">
+            <text class="quiz-lock-title">本卡今日答题已暂停</text>
+            <text class="quiz-lock-desc">已记录答错的选项与正确答案，过凌晨 4 点自动解锁，已答对的题目会保留。</text>
+        </view>
+        <view class="quiz-item {{item.done ? 'quiz-item--done' : ''}} {{item.paused ? 'quiz-item--paused' : ''}}" wx:for="{{quiz}}" wx:key="q" wx:for-index="qi" wx:for-item="item">
+            <text class="quiz-q">{{qi + 1}}. {{item.q}}</text>
+            <view class="quiz-options">
+                <view class="quiz-option {{opt.cls}} {{item.locked ? 'quiz-option--frozen' : ''}}" wx:for="{{item.options}}" wx:key="text" wx:for-item="opt" wx:for-index="oi" data-q="{{qi}}" data-o="{{oi}}" bindtap="chooseOption">
+                    <text class="quiz-option-text">{{opt.text}}</text>
+                    <text class="quiz-option-mark" wx:if="{{opt.mark}}">{{opt.mark}}</text>
+                </view>
+            </view>
+            <text class="quiz-wrong" wx:if="{{item.mistake}}">答错已记录 · 正确答案已标出</text>
+            <text class="quiz-paused" wx:if="{{item.paused}}">本题暂锁 · 次日 04:00 后可作答</text>
+            <text class="quiz-tip" wx:if="{{item.showTip}}">{{item.tip}}</text>
+        </view>
+        <text class="quiz-foot">{{quizFoot}}</text>
+    </view>
+
+    <text class="reward-note" wx:if="{{rewardText}}">{{rewardText}}</text>
+</view>
+<view class="not-found" wx:else>
+    <text>没有找到这张卡牌</text>
+</view>

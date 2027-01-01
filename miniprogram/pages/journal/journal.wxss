@@ -1,0 +1,190 @@
+.journal {
+    padding: 28rpx 32rpx 80rpx;
+}
+
+.journal-top {
+    box-sizing: border-box;
+    padding: 40rpx 36rpx 34rpx;
+    border-radius: 32rpx;
+    background: linear-gradient(160deg, #1A4A37 0%, #0D2A20 70%, #091F17 100%);
+}
+
+.journal-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.journal-head {
+    display: flex;
+    flex-direction: column;
+}
+
+.journal-kicker {
+    color: #C9A65C;
+    font-size: 20rpx;
+    letter-spacing: 4rpx;
+}
+
+.journal-title {
+    margin-top: 10rpx;
+    color: #F4E7C6;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 50rpx;
+    font-weight: 600;
+    letter-spacing: 4rpx;
+}
+
+.journal-frag {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12rpx 22rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.6);
+    border-radius: 20rpx;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.journal-frag-num {
+    color: #F1D9A0;
+    font-size: 36rpx;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.journal-frag-label {
+    color: rgba(241, 217, 160, 0.72);
+    font-size: 18rpx;
+}
+
+.journal-progress {
+    margin-top: 30rpx;
+}
+
+.journal-progress-bar {
+    height: 12rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.journal-progress-fill {
+    height: 100%;
+    border-radius: 999rpx;
+    background: linear-gradient(90deg, #E8C36A, #C9A65C);
+}
+
+.journal-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14rpx;
+    color: rgba(233, 220, 188, 0.75);
+    font-size: 22rpx;
+}
+
+.journal-section {
+    margin-top: 44rpx;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6rpx 18rpx;
+}
+
+.section-name {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 36rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.section-count {
+    padding: 4rpx 16rpx;
+    border-radius: 999rpx;
+    background: #EDE3C8;
+    color: #6F5A32;
+    font-size: 22rpx;
+}
+
+.journal-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.journal-cell {
+    width: 126rpx;
+    margin-bottom: 18rpx;
+}
+
+.sheet-desc {
+    display: block;
+    margin-top: 12rpx;
+    color: #6E6450;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+.redeem-list {
+    margin-top: 20rpx;
+}
+
+.redeem-row {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #EEE4CB;
+}
+
+.redeem-name {
+    flex: 1;
+    color: #12382A;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rarity-chip {
+    margin-left: 10rpx;
+    padding: 2rpx 12rpx;
+    border-radius: 8rpx;
+    color: #F7F1DF;
+    background: #5C6B5E;
+    font-size: 20rpx;
+    font-weight: 600;
+}
+
+.rarity-R {
+    background: #3D6B84;
+}
+
+.rarity-SR {
+    background: #B8892F;
+}
+
+.rarity-SSR {
+    background: #D9A621;
+    color: #2A1C00;
+}
+
+.redeem-cost {
+    margin-left: 18rpx;
+    color: #6F5A32;
+    font-size: 24rpx;
+}
+
+.redeem-btn {
+    margin-left: 18rpx;
+    padding: 10rpx 24rpx;
+    border-radius: 999rpx;
+    background: #12382A;
+    color: #F1D9A0;
+    font-size: 24rpx;
+}
+
+.redeem-btn--off {
+    background: #D9D0B8;
+    color: #8C8171;
+}

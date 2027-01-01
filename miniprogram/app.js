@@ -1,0 +1,25 @@
+try {
+  require('@tencent-ai/workbuddy-analytics').init({ applicationId: '__WORKBUDDY_APPLICATION_ID__' });
+} catch (_) {}
+
+const store = require('./utils/store');
+const content = require('./utils/content');
+
+App({
+  globalData: {
+    appName: '小初高 生物博物志',
+  },
+
+  onLaunch() {
+    // 先应用本地内容缓存，再后台拉取最新内容包（卡面 + 知识 + 题库）
+    content.applyLocal();
+    content.fetchRemote();
+    // 启动时恢复云端登录态，并把云端进度同步到本机缓存
+    store.initCloud();
+  },
+
+  onHide() {
+    // 退到后台时把还没上传的进度推上去
+    store.flush();
+  },
+});

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "博物秘典",
+  "usingComponents": {
+    "holo-pack": "/components/holo-pack/holo-pack"
+  }
+}

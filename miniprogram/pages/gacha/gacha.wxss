@@ -1,0 +1,353 @@
+.gacha {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 28rpx 32rpx 80rpx;
+}
+
+.gacha-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.gacha-head-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.gacha-kicker {
+    color: #8A6A2F;
+    font-size: 20rpx;
+    letter-spacing: 4rpx;
+}
+
+.gacha-title {
+    margin-top: 8rpx;
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 44rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.gacha-points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 12rpx 24rpx;
+    border-radius: 20rpx;
+    background: #12382A;
+}
+
+.gacha-points-num {
+    color: #F1D9A0;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.gacha-points-label {
+    color: rgba(241, 217, 160, 0.7);
+    font-size: 18rpx;
+    letter-spacing: 2rpx;
+}
+
+.pool {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 540rpx;
+    margin-top: 26rpx;
+    border-radius: 34rpx;
+    background: radial-gradient(circle at 50% 46%, #23563F 0%, #103023 58%, #07190F 100%);
+    overflow: hidden;
+}
+
+.pool-halo {
+    position: absolute;
+    width: 460rpx;
+    height: 460rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.22);
+    border-radius: 50%;
+}
+
+.pool-halo--inner {
+    width: 300rpx;
+    height: 300rpx;
+    border-color: rgba(201, 166, 92, 0.18);
+}
+
+.pool-deck {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 300rpx;
+    height: 400rpx;
+}
+
+.pool-card {
+    position: absolute;
+    width: 244rpx;
+    height: 382rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.6);
+    border-radius: 18rpx;
+    background: #0A2118;
+    box-shadow: 0 22rpx 44rpx rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.pool-card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pool-card--left {
+    z-index: 1;
+    opacity: 0.94;
+    transform: translateX(-120rpx) translateY(24rpx) rotate(-15deg) scale(0.9);
+}
+
+.pool-card--right {
+    z-index: 2;
+    opacity: 0.94;
+    transform: translateX(120rpx) translateY(24rpx) rotate(14deg) scale(0.9);
+}
+
+.pool-card--front {
+    z-index: 3;
+    box-shadow: 0 26rpx 60rpx rgba(0, 0, 0, 0.55), 0 0 70rpx rgba(201, 166, 92, 0.32);
+    animation: breathe 3.4s ease-in-out infinite;
+}
+
+.pity-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 22rpx;
+}
+
+.pity-chip {
+    margin: 0 8rpx;
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    background: #EDE3C8;
+    color: #6F5A32;
+    font-size: 22rpx;
+}
+
+.actions {
+    display: flex;
+    margin-top: 30rpx;
+}
+
+.draw-btn {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 28rpx 16rpx;
+    border-radius: 24rpx;
+}
+
+.draw-btn--single {
+    margin-right: 20rpx;
+    border: 2rpx solid #D8C89E;
+    background: #FBF6E8;
+}
+
+.draw-btn--ten {
+    background: linear-gradient(120deg, #7A5A22 0%, #A8823A 100%);
+    box-shadow: 0 10rpx 26rpx rgba(122, 90, 34, 0.3);
+}
+
+.draw-btn-title {
+    font-size: 34rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.draw-btn--single .draw-btn-title {
+    color: #12382A;
+}
+
+.draw-btn--ten .draw-btn-title {
+    color: #FFF6DE;
+}
+
+.draw-btn-cost {
+    margin-top: 8rpx;
+    font-size: 22rpx;
+}
+
+.draw-btn--single .draw-btn-cost {
+    color: #8C8171;
+}
+
+.draw-btn--ten .draw-btn-cost {
+    color: rgba(255, 246, 222, 0.82);
+}
+
+.rates-link {
+    margin-top: 26rpx;
+    color: #8A6A2F;
+    font-size: 24rpx;
+    text-align: center;
+}
+
+.gacha-tip {
+    display: block;
+    margin-top: 18rpx;
+    color: #9C9077;
+    font-size: 22rpx;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.result-layer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 120;
+    padding: 20rpx 40rpx calc(30rpx + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(4, 12, 8, 0) 0%, rgba(4, 12, 8, 0.72) 42%, rgba(4, 12, 8, 0.94) 100%);
+    animation: rise 0.4s ease-out both;
+}
+
+.result-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 18rpx;
+}
+
+.result-line {
+    color: rgba(233, 220, 188, 0.92);
+    font-size: 26rpx;
+    line-height: 1.7;
+}
+
+.result-line--sub {
+    color: rgba(217, 196, 142, 0.7);
+    font-size: 22rpx;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.ghost-btn {
+    margin-right: 20rpx;
+    padding: 22rpx 48rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.55);
+    border-radius: 999rpx;
+    background: rgba(4, 12, 8, 0.4);
+}
+
+.ghost-btn-text {
+    color: #E9D6A5;
+    font-size: 28rpx;
+    letter-spacing: 2rpx;
+}
+
+.solid-btn {
+    padding: 22rpx 40rpx;
+    border-radius: 999rpx;
+    background: linear-gradient(120deg, #D8B672 0%, #A8823A 100%);
+    box-shadow: 0 10rpx 24rpx rgba(122, 90, 34, 0.35);
+}
+
+.solid-btn-text {
+    color: #2A1C00;
+    font-size: 28rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+}
+
+.result-tap-hint {
+    display: block;
+    margin-top: 18rpx;
+    color: rgba(233, 220, 188, 0.55);
+    font-size: 22rpx;
+    letter-spacing: 2rpx;
+    text-align: center;
+}
+
+.r-text-N {
+    color: #6B7C6B;
+}
+
+.r-text-R {
+    color: #3D6B84;
+}
+
+.r-text-SR {
+    color: #B8892F;
+}
+
+.r-text-SSR {
+    color: #C99518;
+}
+
+.rate-list {
+    margin: 28rpx 0 8rpx;
+}
+
+.rate-row {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #EEE4CB;
+}
+
+.rate-key {
+    width: 110rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rate-name {
+    flex: 1;
+    color: #5C5647;
+    font-size: 26rpx;
+}
+
+.rate-val {
+    color: #12382A;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rate-note {
+    display: block;
+    margin-top: 14rpx;
+    color: #6E6450;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+@keyframes rise {
+    from {
+        transform: translateY(24rpx);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes breathe {
+    0% {
+        transform: translateY(0) rotate(-1.5deg) scale(1);
+    }
+    50% {
+        transform: translateY(-10rpx) rotate(-1.5deg) scale(1.04);
+    }
+    100% {
+        transform: translateY(0) rotate(-1.5deg) scale(1);
+    }
+}

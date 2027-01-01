@@ -1,0 +1,105 @@
+<view class="home">
+    <view class="hero">
+        <view class="hero-arch"></view>
+        <text class="hero-kicker">小初高 · 生物博物志</text>
+        <text class="hero-title">奇幻自然博物馆</text>
+        <text class="hero-sub">走进展厅，认识万物。把每一次发现，收进自己的博物志。</text>
+        <view class="hero-stats">
+            <view class="stat">
+                <text class="stat-num">{{ownedCount}}</text>
+                <text class="stat-label">已收录</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat">
+                <text class="stat-num">{{points}}</text>
+                <text class="stat-label">探索积分</text>
+            </view>
+            <view class="stat-divider"></view>
+            <view class="stat">
+                <text class="stat-num">{{total}}</text>
+                <text class="stat-label">馆藏卡牌</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="checkin">
+        <view class="checkin-main">
+            <text class="checkin-title">每日签到</text>
+            <text class="checkin-sub">{{signedToday ? '今日已签到，明天再来' : '签到领 ' + dailyPoints + ' 积分，刚好可抽 6 次'}}</text>
+        </view>
+        <view class="checkin-btn {{signedToday ? 'checkin-btn--done' : ''}}" bindtap="onSignIn">
+            <text class="checkin-btn-text">{{signedToday ? '已签到' : '签到'}}</text>
+        </view>
+    </view>
+    <view class="rules-link" bindtap="openRules">
+        <text class="rules-link-text">积分怎么来、怎么用 ›</text>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">展馆导览</text>
+        <text class="section-more" bindtap="goJournal">我的博物志 ›</text>
+    </view>
+
+    <view class="hall-list">
+        <view class="hall-card {{item.open ? '' : 'hall-card--locked'}}" wx:for="{{halls}}" wx:key="id" data-id="{{item.id}}" bindtap="goHall">
+            <view class="hall-left">
+                <text class="hall-index">{{item.index + 1}}</text>
+                <text class="hall-index-label">号馆</text>
+            </view>
+            <view class="hall-main">
+                <view class="hall-name-row">
+                    <text class="hall-name">{{item.name}}</text>
+                    <text class="hall-tag" wx:if="{{item.open}}">{{item.owned}}/{{item.total}}</text>
+                    <text class="hall-tag hall-tag--soon" wx:else>筹备中</text>
+                </view>
+                <text class="hall-tagline">{{item.tagline}}</text>
+                <text class="hall-desc">{{item.desc}}</text>
+                <view class="hall-bar" wx:if="{{item.open}}">
+                    <view class="hall-bar-fill" style="width: {{item.pct}}%;"></view>
+                </view>
+            </view>
+            <text class="hall-arrow" wx:if="{{item.open}}">›</text>
+        </view>
+    </view>
+
+    <view class="draw-cta" bindtap="goGacha">
+        <view class="draw-cta-text">
+            <text class="draw-cta-title">开启博物秘典</text>
+            <text class="draw-cta-sub">用探索积分抽取卡面，收进你的博物志</text>
+        </view>
+        <text class="draw-cta-btn">去抽卡</text>
+    </view>
+</view>
+
+<!-- 积分规则 -->
+<view class="sheet-mask" wx:if="{{showRules}}" catchtap="closeRules">
+    <view class="sheet" catchtap="noop">
+        <text class="sheet-title">积分规则</text>
+        <view class="rule-list">
+            <view class="rule-row" wx:for="{{rules}}" wx:key="key">
+                <text class="rule-key">{{item.key}}</text>
+                <text class="rule-val">{{item.value}}</text>
+            </view>
+        </view>
+        <text class="rule-note">· 重复卡自动转为星尘碎片，可在博物志中兑换未收录卡面。</text>
+        <text class="rule-note">· 知识点全部免费开放，不设卡点；抽卡只用于收藏卡面。</text>
+        <button class="sheet-close" bindtap="closeRules">知道了</button>
+    </view>
+</view>
+
+<!-- 首次进入引导 -->
+<view class="guide-mask" wx:if="{{guide}}">
+    <view class="guide-card">
+        <text class="guide-kicker">欢迎来到奇幻自然博物馆</text>
+        <view class="guide-step" wx:for="{{guides}}" wx:key="title">
+            <text class="guide-no">{{index + 1}}</text>
+            <view class="guide-main">
+                <text class="guide-title">{{item.title}}</text>
+                <text class="guide-desc">{{item.desc}}</text>
+            </view>
+        </view>
+        <view class="guide-btn" bindtap="closeGuide">
+            <text class="guide-btn-text">开始探索</text>
+        </view>
+    </view>
+</view>

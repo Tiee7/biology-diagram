@@ -1,0 +1,101 @@
+<view class="mine">
+    <view class="profile">
+        <view class="avatar">
+            <text class="avatar-text">博</text>
+        </view>
+        <view class="profile-main">
+            <text class="profile-title">{{title}}</text>
+            <text class="profile-sub">小初高 · 生物博物志</text>
+        </view>
+        <view class="profile-points">
+            <text class="profile-points-num">{{points}}</text>
+            <text class="profile-points-label">积分</text>
+        </view>
+    </view>
+
+    <view class="stats">
+        <view class="stat-cell">
+            <text class="stat-value">{{ownedCount}}/{{total}}</text>
+            <text class="stat-name">已收录</text>
+        </view>
+        <view class="stat-cell">
+            <text class="stat-value">{{fragments}}</text>
+            <text class="stat-name">星尘</text>
+        </view>
+        <view class="stat-cell">
+            <text class="stat-value">{{draws}}</text>
+            <text class="stat-name">抽卡次数</text>
+        </view>
+    </view>
+
+    <view class="cloud">
+        <view class="cloud-info">
+            <text class="cloud-title">云端进度</text>
+            <text class="cloud-status cloud-status--{{cloudStatus}}">{{cloudText}}</text>
+        </view>
+        <view wx:if="{{!cloudLoggedIn}}" class="cloud-btn" bindtap="onLogin">
+            <text class="cloud-btn-text">{{loggingIn ? '登录中…' : '微信登录'}}</text>
+        </view>
+        <view wx:else class="cloud-btn cloud-btn--ghost" bindtap="onSync">
+            <text class="cloud-btn-text">{{cloudBusy ? '同步中…' : '同步'}}</text>
+        </view>
+    </view>
+
+    <view class="section-head">
+        <text class="section-title">我的私人博物馆</text>
+        <text class="section-sub">收录越多，展厅越亮</text>
+    </view>
+    <view class="museum">
+        <view class="museum-card {{item.lit ? 'museum-card--lit' : ''}} {{item.full ? 'museum-card--full' : ''}} {{item.open ? '' : 'museum-card--closed'}}"
+              wx:for="{{halls}}" wx:key="id" data-id="{{item.id}}" data-open="{{item.open}}" bindtap="goHall">
+            <view class="museum-card-top">
+                <view class="museum-emblem">{{item.badge}}</view>
+                <view class="museum-card-right">
+                    <text class="museum-count">{{item.owned}}/{{item.total}}</text>
+                    <text class="museum-state" wx:if="{{item.full}}">已点亮</text>
+                    <text class="museum-state museum-state--closed" wx:elif="{{!item.open}}">筹备中</text>
+                </view>
+            </view>
+            <text class="museum-name">{{item.name}}</text>
+            <text class="museum-tagline">{{item.tagline}}</text>
+            <view class="museum-bar">
+                <view class="museum-bar-fill" style="width: {{item.pct}}%;"></view>
+            </view>
+        </view>
+    </view>
+    <text class="museum-tip">每收录一张卡牌，对应展馆的进度就会前进；集齐一馆，金色灯光永久点亮。</text>
+
+    <view class="menu">
+        <view class="menu-item" bindtap="openRates">
+            <text class="menu-label">概率与保底说明</text>
+            <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" bindtap="handleReset">
+            <text class="menu-label">重置进度</text>
+            <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item menu-item--static">
+            <text class="menu-label">当前阶段</text>
+            <text class="menu-value">v0.2 首发版 · 积分与知识小测</text>
+        </view>
+    </view>
+
+    <view class="sheet-mask" wx:if="{{showRates}}" catchtap="closeRates">
+        <view class="sheet" catchtap="noop">
+            <text class="sheet-title">概率与保底说明</text>
+            <text class="rate-note">· 四档稀有度：N 普通 / R 稀有 / SR 珍稀 / SSR 传说。</text>
+            <view class="rate-list">
+                <view class="rate-row" wx:for="{{rates}}" wx:key="key">
+                    <text class="rate-key r-text-{{item.key}}">{{item.key}}</text>
+                    <text class="rate-name">{{item.name}}</text>
+                    <text class="rate-val">{{item.rate}}%</text>
+                </view>
+            </view>
+            <text class="rate-note">· 每 60 抽内必出 SR 或以上；每 100 抽内必出 SSR。</text>
+            <text class="rate-note">· 十连必出至少一张 SR 或以上。</text>
+            <text class="rate-note">· 积分来源：每日签到 +600；首次查看未收录卡 +10；每张卡 3 道小测，每题首次答对 +20、全对再 +10。</text>
+            <text class="rate-note">· 重复卡自动转为星尘碎片，可在博物志中兑换未收录卡面。</text>
+            <button class="sheet-close" bindtap="closeRates">知道了</button>
+        </view>
+    </view>
+</view>

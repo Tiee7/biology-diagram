@@ -1,0 +1,8 @@
+<view class="hp">
+    <canvas type="2d" id="stage" class="hp-canvas"
+            catchtouchstart="onTouchStart" catchtouchmove="onTouchMove"
+            catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd"></canvas>
+    <view class="hp-hint" wx:if="{{hint}}">
+        <text class="hp-hint-text">按住顶部封条 · 向右滑动撕开</text>
+    </view>
+</view>

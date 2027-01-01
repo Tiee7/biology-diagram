@@ -1,0 +1,95 @@
+<view class="gacha">
+    <view class="gacha-head">
+        <view class="gacha-head-left">
+            <text class="gacha-kicker">BIO MUSEUM · 秘典</text>
+            <text class="gacha-title">抽取你的博物卡牌</text>
+        </view>
+        <view class="gacha-points" wx:if="{{!freeDraw}}">
+            <text class="gacha-points-num">{{points}}</text>
+            <text class="gacha-points-label">积分</text>
+        </view>
+    </view>
+
+    <view class="pool">
+        <view class="pool-halo"></view>
+        <view class="pool-halo pool-halo--inner"></view>
+        <view class="pool-deck">
+            <view class="pool-card pool-card--left">
+                <image class="pool-card-img" src="{{pool[0].art}}" mode="aspectFill" />
+            </view>
+            <view class="pool-card pool-card--right">
+                <image class="pool-card-img" src="{{pool[1].art}}" mode="aspectFill" />
+            </view>
+            <view class="pool-card pool-card--front">
+                <image class="pool-card-img" src="{{pool[2].art}}" mode="aspectFill" />
+            </view>
+        </view>
+    </view>
+
+    <view class="pity-row">
+        <text class="pity-chip">{{pitySrText}}</text>
+        <text class="pity-chip">{{pitySsrText}}</text>
+    </view>
+
+    <view class="actions">
+        <view class="draw-btn draw-btn--single" bindtap="handleSingle">
+            <text class="draw-btn-title">单抽</text>
+            <text class="draw-btn-cost">{{freeDraw ? '测试期 · 无需积分' : singleCost + ' 积分'}}</text>
+        </view>
+        <view class="draw-btn draw-btn--ten" bindtap="handleTen">
+            <text class="draw-btn-title">十连抽</text>
+            <text class="draw-btn-cost">{{freeDraw ? '测试期 · 无需积分 · 必出 SR 以上' : tenCost + ' 积分 · 必出 SR 以上'}}</text>
+        </view>
+    </view>
+
+    <view class="rates-link" bindtap="openRates">
+        <text>概率与保底说明</text>
+    </view>
+
+    <text class="gacha-tip">{{freeDraw ? '知识点全部免费开放，卡面仅作收藏。当前为测试期，抽卡不消耗积分。' : '知识点全部免费开放，卡面仅作收藏。积分来自每日签到、查看未收录卡与答对卡片小测。'}}</text>
+</view>
+
+<!-- 拆卡舞台：卡包、撕开、爆发、卡牌落位全部由 Canvas 完成 -->
+<holo-pack wx:if="{{stage !== 'idle'}}" run-id="{{runId}}" cards="{{results}}" count="{{packCount}}" bind:settled="onSettled" bind:cardtap="onCardTap" />
+
+<!-- 结果层：单抽只留按钮；十连补一行汇总 -->
+<view class="result-layer" wx:if="{{stage === 'single' || stage === 'ten'}}">
+    <view class="result-info" wx:if="{{stage === 'ten'}}">
+        <text class="result-line">新收录 {{summary.newCount}} 张 · 重复 {{summary.dupCount}} 张</text>
+        <text class="result-line result-line--sub">星尘 +{{summary.fragGain}}</text>
+    </view>
+    <view class="result-actions">
+        <view class="ghost-btn" bindtap="finishDraw">
+            <text class="ghost-btn-text">收下</text>
+        </view>
+        <view class="solid-btn" wx:if="{{stage === 'single'}}" bindtap="againSingle">
+            <text class="solid-btn-text">再抽一次{{freeDraw ? '' : ' · ' + singleCost}}</text>
+        </view>
+        <view class="solid-btn" wx:if="{{stage === 'ten'}}" bindtap="againTen">
+            <text class="solid-btn-text">再来十连{{freeDraw ? '' : ' · ' + tenCost}}</text>
+        </view>
+    </view>
+    <text class="result-tap-hint">轻点卡面可查看知识</text>
+</view>
+
+<view class="sheet-mask" wx:if="{{showRates}}" catchtap="closeRates">
+    <view class="sheet" catchtap="noop">
+        <text class="sheet-title">概率与保底说明</text>
+        <text class="rate-note">· 四档稀有度：N 普通 / R 稀有 / SR 珍稀 / SSR 传说。</text>
+        <view class="rate-list">
+            <view class="rate-row" wx:for="{{rates}}" wx:key="key">
+                <text class="rate-key r-text-{{item.key}}">{{item.key}}</text>
+                <text class="rate-name">{{item.name}}</text>
+                <text class="rate-val">{{item.rate}}%</text>
+            </view>
+        </view>
+        <text class="rate-note">· 每 60 抽内必出 SR 或以上；每 100 抽内必出 SSR。</text>
+        <text class="rate-note">· 十连必出至少一张 SR 或以上。</text>
+        <text class="rate-note" wx:if="{{!freeDraw}}">· 单抽 100 积分，十连 900 积分；每日签到 +600，刚好可抽 6 次。</text>
+        <text class="rate-note" wx:if="{{!freeDraw}}">· 首次查看未收录卡 +10，10 张 = 1 次单抽。</text>
+        <text class="rate-note" wx:if="{{!freeDraw}}">· 每张卡 3 道小测：每题首次答对 +20，全对再 +10，每卡共 70 = 0.7 次单抽。</text>
+        <text class="rate-note" wx:if="{{!freeDraw}}">· 答错不扣分，但立即公布正确答案并暂停本卡答题，次日 04:00 后可继续。</text>
+        <text class="rate-note">· 重复卡自动转为星尘碎片，可在博物志中兑换未收录卡面。</text>
+        <button class="sheet-close" bindtap="closeRates">知道了</button>
+    </view>
+</view>

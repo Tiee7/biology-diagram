@@ -1,0 +1,279 @@
+.cf {
+    position: relative;
+    display: block;
+}
+
+.cf-frame {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: 20rpx 18rpx;
+    border: 2rpx solid #C9A65C;
+    border-radius: 18rpx;
+    background: linear-gradient(160deg, #1B4634 0%, #0E2C21 55%, #091D16 100%);
+    box-shadow: inset 0 0 0 6rpx rgba(201, 166, 92, 0.18);
+    overflow: hidden;
+}
+
+.cf-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.cf-hall {
+    color: #D9C48E;
+    font-size: 20rpx;
+    letter-spacing: 4rpx;
+}
+
+.cf-badge {
+    padding: 2rpx 12rpx;
+    border: 2rpx solid #C9A65C;
+    border-radius: 6rpx;
+    color: #F1E0B4;
+    font-size: 20rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.cf-badge--mini {
+    position: absolute;
+    top: 8rpx;
+    right: 8rpx;
+    padding: 0 6rpx;
+    font-size: 16rpx;
+}
+
+.cf-art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+}
+
+.cf-ring {
+    position: absolute;
+    width: 82%;
+    padding-bottom: 82%;
+    border: 2rpx solid rgba(201, 166, 92, 0.35);
+    border-radius: 50%;
+}
+
+.cf-ring--inner {
+    width: 56%;
+    padding-bottom: 56%;
+    border-color: rgba(201, 166, 92, 0.2);
+}
+
+.cf-glyph {
+    position: relative;
+    color: #E8D4A0;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cf-glyph--q {
+    color: rgba(217, 196, 142, 0.45);
+}
+
+.cf-name {
+    color: #F3E6C2;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-weight: 600;
+    letter-spacing: 6rpx;
+    text-align: center;
+}
+
+.cf-latin {
+    color: rgba(217, 196, 142, 0.82);
+    font-size: 20rpx;
+    letter-spacing: 2rpx;
+    text-align: center;
+}
+
+.cf-no {
+    color: rgba(217, 196, 142, 0.7);
+    font-size: 18rpx;
+    letter-spacing: 2rpx;
+}
+
+.cf-brand {
+    color: rgba(217, 196, 142, 0.85);
+    font-size: 18rpx;
+    letter-spacing: 4rpx;
+}
+
+.cf--full {
+    width: 500rpx;
+    height: 782rpx;
+}
+
+.cf--full .cf-glyph {
+    font-size: 168rpx;
+}
+
+.cf--full .cf-name {
+    font-size: 64rpx;
+}
+
+.cf--result {
+    width: 440rpx;
+    height: 688rpx;
+}
+
+.cf--result .cf-glyph {
+    font-size: 132rpx;
+}
+
+.cf--result .cf-name {
+    font-size: 52rpx;
+}
+
+.cf--mid {
+    width: 200rpx;
+    height: 313rpx;
+}
+
+.cf--mid .cf-frame {
+    padding: 12rpx 10rpx;
+    border-radius: 14rpx;
+}
+
+.cf--mid .cf-hall {
+    font-size: 16rpx;
+    letter-spacing: 2rpx;
+}
+
+.cf--mid .cf-badge {
+    padding: 0 8rpx;
+    font-size: 16rpx;
+}
+
+.cf--mid .cf-glyph {
+    font-size: 68rpx;
+}
+
+.cf--mid .cf-name {
+    font-size: 28rpx;
+    letter-spacing: 2rpx;
+}
+
+.cf--mid .cf-latin {
+    font-size: 16rpx;
+}
+
+.cf--mini {
+    width: 126rpx;
+    height: 197rpx;
+}
+
+.cf--mini .cf-frame {
+    padding: 8rpx 6rpx;
+    border-radius: 12rpx;
+    box-shadow: inset 0 0 0 3rpx rgba(201, 166, 92, 0.16);
+}
+
+.cf--mini .cf-glyph {
+    font-size: 46rpx;
+}
+
+.cf--mini .cf-name {
+    font-size: 20rpx;
+    letter-spacing: 1rpx;
+}
+
+.cf--mini .cf-no {
+    display: none;
+}
+
+.cf--locked .cf-frame {
+    border-color: #46584E;
+    background: linear-gradient(160deg, #2A3B33 0%, #1F2E27 100%);
+    box-shadow: none;
+}
+
+.cf--locked .cf-name,
+.cf--locked .cf-hall,
+.cf--locked .cf-badge,
+.cf--locked .cf-latin,
+.cf--locked .cf-no,
+.cf--locked .cf-brand {
+    color: rgba(190, 200, 188, 0.55);
+    border-color: rgba(190, 200, 188, 0.35);
+}
+
+.cf--locked .cf-ring {
+    border-color: rgba(190, 200, 188, 0.16);
+}
+
+.r-SR .cf-frame {
+    border-color: #D9B469;
+}
+
+.r-SR .cf-badge {
+    background: #B8892F;
+    border-color: #EBCB88;
+    color: #FFF7E0;
+}
+
+.r-SSR .cf-frame {
+    border-color: #F3D98F;
+    box-shadow: inset 0 0 0 6rpx rgba(243, 217, 143, 0.25), 0 0 32rpx rgba(243, 217, 143, 0.35);
+}
+
+.r-SSR .cf-badge {
+    background: #D9A621;
+    border-color: #FFE9AE;
+    color: #2A1C00;
+}
+
+.r-R .cf-badge {
+    background: #3D6B84;
+    border-color: #A9C4D4;
+}
+
+.r-N .cf-badge {
+    background: #2E5442;
+}
+
+/* ── 真实卡面：整幅插画直接作为卡面 ── */
+.cf--art {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22rpx;
+    background: #0A2118;
+    box-shadow: 0 16rpx 36rpx rgba(4, 14, 10, 0.38);
+}
+
+.cf--art .cf-img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.cf--mini.cf--art {
+    border-radius: 12rpx;
+    box-shadow: 0 6rpx 14rpx rgba(4, 14, 10, 0.3);
+}
+
+.cf--mid.cf--art {
+    border-radius: 16rpx;
+}
+
+/* 未收录卡同样直接展示内容图，不做剪影或遮罩 */

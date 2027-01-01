@@ -1,0 +1,59 @@
+page {
+  min-height: 100%;
+  background: #F4EEDB;
+  color: #1B2E26;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+}
+
+button::after {
+  border: none;
+}
+
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(9, 22, 17, 0.62);
+}
+
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 78vh;
+  padding: 40rpx 36rpx 56rpx;
+  border-radius: 36rpx 36rpx 0 0;
+  background: #FBF6E8;
+  overflow-y: auto;
+}
+
+.sheet-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #12382A;
+}
+
+.sheet-close {
+  margin-top: 28rpx;
+  border-radius: 20rpx;
+  background: #12382A;
+  color: #F4E7C6;
+  font-size: 28rpx;
+}
+
+.empty-tip {
+  display: block;
+  padding: 60rpx 0;
+  text-align: center;
+  color: #8C8171;
+  font-size: 26rpx;
+}

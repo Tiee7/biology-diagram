@@ -1,2 +1,9 @@
 # Local-only reference cards, original logo, working briefs and proofs
 /.biology-card-local/
+
+# OS / WorkBuddy local state / npm dependencies
+.DS_Store
+miniprogram/node_modules/
+.workbuddy/
+miniprogram/.workbuddy/
+.wbapp_*.genie

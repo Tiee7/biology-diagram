@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2027-01-01T20:15:30.249Z",
+  "cards": {
+    "001-1": {
+      "front": "cards/001-1-front.webp",
+      "back": "cards/001-1-back.webp"
+    },
+    "001-2": {
+      "front": "cards/001-2-front.webp",
+      "back": "cards/001-2-back.webp"
+    },
+    "001-3": {
+      "front": "cards/001-3-front.webp",
+      "back": "cards/001-3-back.webp"
+    },
+    "001-4": {
+      "front": "cards/001-4-front.webp",
+      "back": "cards/001-4-back.webp"
+    },
+    "002-1": {
+      "front": "cards/002-1-front.webp",
+      "back": "cards/002-1-back.webp"
+    },
+    "002-2": {
+      "front": "cards/002-2-front.webp",
+      "back": "cards/002-2-back.webp"
+    },
+    "002-3": {
+      "front": "cards/002-3-front.webp",
+      "back": "cards/002-3-back.webp"
+    },
+    "002-4": {
+      "front": "cards/002-4-front.webp",
+      "back": "cards/002-4-back.webp"
+    },
+    "003-1": {
+      "front": "cards/003-1-front.webp",
+      "back": "cards/003-1-back.webp"
+    },
+    "003-2": {
+      "front": "cards/003-2-front.webp",
+      "back": "cards/003-2-back.webp"
+    },
+    "003-3": {
+      "front": "cards/003-3-front.webp",
+      "back": "cards/003-3-back.webp"
+    },
+    "003-4": {
+      "front": "cards/003-4-front.webp",
+      "back": "cards/003-4-back.webp"
+    },
+    "014-1": {
+      "front": "cards/014-1-front.webp",
+      "back": "cards/014-1-back.webp"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的博物志",
+  "usingComponents": {
+    "card-face": "/components/card-face/card-face"
+  }
+}

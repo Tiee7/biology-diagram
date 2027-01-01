@@ -1,0 +1,52 @@
+<view class="journal">
+    <view class="journal-top">
+        <view class="journal-top-row">
+            <view class="journal-head">
+                <text class="journal-kicker">MY MUSEUM JOURNAL</text>
+                <text class="journal-title">我的博物志</text>
+            </view>
+            <view class="journal-frag" bindtap="openRedeem">
+                <text class="journal-frag-num">{{fragments}}</text>
+                <text class="journal-frag-label">星尘 · 去兑换</text>
+            </view>
+        </view>
+        <view class="journal-progress">
+            <view class="journal-progress-bar">
+                <view class="journal-progress-fill" style="width: {{pct}}%;"></view>
+            </view>
+            <view class="journal-progress-meta">
+                <text>已收录 {{ownedCount}} / {{total}}</text>
+                <text>累计抽卡 {{draws}} 次</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="journal-section" wx:for="{{sections}}" wx:key="id">
+        <view class="section-head">
+            <text class="section-name">{{item.name}}</text>
+            <text class="section-count">{{item.owned}}/{{item.total}}</text>
+        </view>
+        <view class="journal-grid">
+            <view class="journal-cell" wx:for="{{item.cards}}" wx:for-item="entry" wx:key="id" data-id="{{entry.id}}" bindtap="goCard">
+                <card-face card="{{entry.card}}" hall-name="{{item.name}}" owned="{{entry.owned}}" mode="mini"></card-face>
+            </view>
+        </view>
+    </view>
+
+    <view class="sheet-mask" wx:if="{{showRedeem}}" catchtap="closeRedeem">
+        <view class="sheet" catchtap="noop">
+            <text class="sheet-title">星尘兑换</text>
+            <text class="sheet-desc">重复卡自动转为星尘。当前共有 {{fragments}} 星尘，可兑换未收录的卡面。</text>
+            <text class="empty-tip" wx:if="{{redeemList.length === 0}}">全部卡面已收录，博物志已集齐！</text>
+            <view class="redeem-list" wx:else>
+                <view class="redeem-row" wx:for="{{redeemList}}" wx:key="id">
+                    <text class="redeem-name">{{item.name}}</text>
+                    <text class="rarity-chip rarity-{{item.rarity}}">{{item.rarity}}</text>
+                    <text class="redeem-cost">{{item.cost}} 星尘</text>
+                    <view class="redeem-btn {{item.can ? '' : 'redeem-btn--off'}}" data-id="{{item.id}}" catchtap="doRedeem">兑换</view>
+                </view>
+            </view>
+            <button class="sheet-close" bindtap="closeRedeem">关闭</button>
+        </view>
+    </view>
+</view>

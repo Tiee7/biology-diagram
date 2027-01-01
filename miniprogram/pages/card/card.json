@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "图鉴",
+  "usingComponents": {
+    "card-face": "/components/card-face/card-face"
+  }
+}

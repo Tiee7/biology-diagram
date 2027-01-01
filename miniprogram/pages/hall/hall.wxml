@@ -1,0 +1,28 @@
+<view class="hall" wx:if="{{hall}}">
+    <view class="hall-hero">
+        <text class="hall-hero-kicker">展馆 · 已收录 {{ownedCount}}/{{total}}</text>
+        <text class="hall-hero-title">{{hall.name}}</text>
+        <text class="hall-hero-tagline">{{hall.tagline}}</text>
+        <view class="hero-bar">
+            <view class="hero-bar-fill" style="width: {{pct}}%;"></view>
+        </view>
+    </view>
+
+    <text class="hall-tip">知识点永久免费开放；抽到卡面即可收入博物志。</text>
+
+    <view class="card-list">
+        <view class="card-row" wx:for="{{cards}}" wx:key="id" data-id="{{item.id}}" bindtap="goCard">
+            <view class="card-row-face">
+                <card-face card="{{item.card}}" hall-name="{{hall.name}}" owned="{{item.owned}}" mode="mid"></card-face>
+            </view>
+            <view class="card-row-main">
+                <view class="card-row-head">
+                    <text class="card-row-name">{{item.name}}</text>
+                    <text class="rarity-chip rarity-{{item.rarity}}">{{item.rarity}}</text>
+                </view>
+                <text class="card-row-q">{{item.question}}</text>
+                <text class="card-row-status {{item.owned ? 'is-owned' : ''}}">{{item.owned ? '已收录 · 查看知识页' : '未收录 · 知识可免费查看'}}</text>
+            </view>
+        </view>
+    </view>
+</view>

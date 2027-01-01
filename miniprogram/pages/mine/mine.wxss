@@ -1,0 +1,415 @@
+.mine {
+    padding: 28rpx 32rpx 80rpx;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    padding: 32rpx 30rpx;
+    border-radius: 32rpx;
+    background: linear-gradient(160deg, #1A4A37 0%, #0D2A20 70%, #091F17 100%);
+}
+
+.avatar {
+    display: flex;
+    width: 108rpx;
+    height: 108rpx;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid #C9A65C;
+    border-radius: 50%;
+    background: #12382A;
+}
+
+.avatar-text {
+    color: #F1D9A0;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 50rpx;
+    font-weight: 600;
+}
+
+.profile-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 24rpx;
+}
+
+.profile-title {
+    color: #F4E7C6;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 40rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.profile-sub {
+    margin-top: 8rpx;
+    color: rgba(233, 220, 188, 0.7);
+    font-size: 22rpx;
+}
+
+.profile-points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.profile-points-num {
+    color: #F1D9A0;
+    font-size: 40rpx;
+    font-weight: 600;
+}
+
+.profile-points-label {
+    color: rgba(241, 217, 160, 0.7);
+    font-size: 20rpx;
+}
+
+.stats {
+    display: flex;
+    margin-top: 22rpx;
+    padding: 26rpx 10rpx;
+    border: 2rpx solid #E2D6B4;
+    border-radius: 26rpx;
+    background: #FBF6E8;
+}
+
+.stat-cell {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-value {
+    color: #12382A;
+    font-size: 34rpx;
+    font-weight: 600;
+}
+
+.stat-name {
+    margin-top: 6rpx;
+    color: #948A72;
+    font-size: 22rpx;
+}
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 44rpx;
+    padding: 0 6rpx;
+}
+
+.section-title {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 36rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.section-sub {
+    color: #948A72;
+    font-size: 22rpx;
+}
+
+.museum {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 22rpx;
+}
+
+.museum-card {
+    box-sizing: border-box;
+    width: calc(50% - 10rpx);
+    margin-bottom: 20rpx;
+    padding: 24rpx 24rpx 22rpx;
+    border: 2rpx solid rgba(201, 166, 92, 0.3);
+    border-radius: 24rpx;
+    background: linear-gradient(152deg, #173A2C 0%, #0D261D 100%);
+    box-shadow: 0 8rpx 20rpx rgba(5, 18, 12, 0.18);
+}
+
+.museum-card--lit {
+    border-color: rgba(232, 195, 106, 0.65);
+    box-shadow: 0 8rpx 26rpx rgba(232, 195, 106, 0.16), inset 0 0 0 2rpx rgba(232, 195, 106, 0.14);
+}
+
+.museum-card--full {
+    border-color: #E8C36A;
+    background: linear-gradient(152deg, #275C42 0%, #133627 100%);
+    box-shadow: 0 0 30rpx rgba(232, 195, 106, 0.3);
+}
+
+.museum-card--closed {
+    border-color: rgba(255, 255, 255, 0.09);
+    background: linear-gradient(152deg, #1C2923 0%, #121B17 100%);
+    box-shadow: none;
+    opacity: 0.82;
+}
+
+.museum-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.museum-emblem {
+    display: flex;
+    width: 58rpx;
+    height: 58rpx;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid rgba(232, 195, 106, 0.5);
+    border-radius: 18rpx;
+    background: rgba(232, 195, 106, 0.12);
+    color: #F1D9A0;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.museum-card--lit .museum-emblem {
+    border-color: #E8C36A;
+    background: rgba(232, 195, 106, 0.22);
+}
+
+.museum-card--closed .museum-emblem {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #8C9B91;
+}
+
+.museum-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.museum-count {
+    color: #F1D9A0;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.museum-card--closed .museum-count {
+    color: #94A298;
+}
+
+.museum-state {
+    margin-top: 4rpx;
+    color: #E8C36A;
+    font-size: 19rpx;
+    letter-spacing: 1rpx;
+}
+
+.museum-state--closed {
+    color: #8C9B91;
+}
+
+.museum-name {
+    display: block;
+    margin-top: 20rpx;
+    color: #F4E7C6;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 32rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+}
+
+.museum-card--closed .museum-name {
+    color: #B8C4BC;
+}
+
+.museum-tagline {
+    display: block;
+    margin-top: 6rpx;
+    color: rgba(233, 214, 165, 0.65);
+    font-size: 20rpx;
+    line-height: 1.45;
+}
+
+.museum-card--closed .museum-tagline {
+    color: rgba(184, 196, 188, 0.55);
+}
+
+.museum-bar {
+    height: 8rpx;
+    margin-top: 22rpx;
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.museum-bar-fill {
+    height: 100%;
+    border-radius: 999rpx;
+    background: linear-gradient(90deg, #9E7C37, #E8C36A);
+}
+
+.museum-card--closed .museum-bar-fill {
+    background: #55635A;
+}
+
+.museum-tip {
+    display: block;
+    margin-top: 4rpx;
+    padding: 0 8rpx;
+    color: #9C9077;
+    font-size: 22rpx;
+    line-height: 1.6;
+}
+
+.menu {
+    margin-top: 36rpx;
+    border: 2rpx solid #E2D6B4;
+    border-radius: 26rpx;
+    background: #FBF6E8;
+    overflow: hidden;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 30rpx;
+    border-bottom: 2rpx solid #F1E8D2;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-label {
+    color: #1B2E26;
+    font-size: 28rpx;
+}
+
+.menu-arrow {
+    color: #B5A57F;
+    font-size: 36rpx;
+}
+
+.menu-value {
+    color: #948A72;
+    font-size: 24rpx;
+}
+
+.rate-list {
+    margin: 28rpx 0 8rpx;
+}
+
+.rate-row {
+    display: flex;
+    align-items: center;
+    padding: 18rpx 0;
+    border-bottom: 2rpx solid #EEE4CB;
+}
+
+.rate-key {
+    width: 110rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rate-name {
+    flex: 1;
+    color: #5C5647;
+    font-size: 26rpx;
+}
+
+.rate-val {
+    color: #12382A;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.rate-note {
+    display: block;
+    margin-top: 14rpx;
+    color: #6E6450;
+    font-size: 24rpx;
+    line-height: 1.6;
+}
+
+.r-text-N {
+    color: #6B7C6B;
+}
+
+.r-text-R {
+    color: #3D6B84;
+}
+
+.r-text-SR {
+    color: #B8892F;
+}
+
+.r-text-SSR {
+    color: #C99518;
+}
+
+.cloud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22rpx;
+    padding: 26rpx 28rpx;
+    border: 2rpx solid #E2D6B4;
+    border-radius: 26rpx;
+    background: #FBF6E8;
+}
+
+.cloud-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-right: 20rpx;
+}
+
+.cloud-title {
+    color: #12382A;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+    font-size: 30rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+}
+
+.cloud-status {
+    margin-top: 8rpx;
+    color: #948A72;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.cloud-status--synced {
+    color: #2F6B4A;
+}
+
+.cloud-status--error {
+    color: #B4472F;
+}
+
+.cloud-btn {
+    flex: none;
+    padding: 16rpx 32rpx;
+    border-radius: 999rpx;
+    background: linear-gradient(120deg, #1F5C43 0%, #0F3A2A 100%);
+}
+
+.cloud-btn--ghost {
+    border: 2rpx solid #C9A65C;
+    background: transparent;
+}
+
+.cloud-btn-text {
+    color: #F3E6C2;
+    font-size: 24rpx;
+    letter-spacing: 1rpx;
+}
+
+.cloud-btn--ghost .cloud-btn-text {
+    color: #8A6A2F;
+}

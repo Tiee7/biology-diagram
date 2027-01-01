@@ -1,0 +1,25 @@
+<view class="cf cf--{{mode}} {{owned ? '' : 'cf--locked'}} {{src ? 'cf--art' : ''}} r-{{card.rarity}}">
+    <block wx:if="{{src}}">
+        <image class="cf-img" src="{{src}}" mode="aspectFill" binderror="onImgError"></image>
+    </block>
+    <view class="cf-frame" wx:else>
+        <view class="cf-top" wx:if="{{mode !== 'mini'}}">
+            <text class="cf-hall">{{hallName}}</text>
+            <text class="cf-badge">{{card.rarity}} · {{card.rarityName}}</text>
+        </view>
+        <text class="cf-badge cf-badge--mini" wx:else>{{card.rarity}}</text>
+
+        <view class="cf-art">
+            <view class="cf-ring"></view>
+            <view class="cf-ring cf-ring--inner"></view>
+            <text class="cf-glyph" wx:if="{{owned}}">{{card.glyph}}</text>
+            <text class="cf-glyph cf-glyph--q" wx:else>?</text>
+        </view>
+
+        <text class="cf-name cf-serif">{{owned ? card.name : '未收录'}}</text>
+        <text class="cf-latin" wx:if="{{owned && mode === 'full'}}">{{card.latin}}</text>
+        <text class="cf-latin" wx:elif="{{!owned && mode !== 'mini'}}">完成观察，收录此卡</text>
+        <text class="cf-no" wx:if="{{mode === 'full' || mode === 'result'}}">No. {{card.no}}</text>
+        <text class="cf-brand" wx:if="{{mode === 'full'}}">小初高 · 生物博物志</text>
+    </view>
+</view>
