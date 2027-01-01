@@ -1,4 +1,4 @@
 interface:
   display_name: "小初高生物博物志 · 双面收藏卡"
-  short_description: "按森林秘境 SR 样卡生成深绿烫金正面和水彩科普背面"
-  default_prompt: "使用 $biology-card，按《裸子植物》SR 母版制作 13-1《蕨类植物》正反面各一张，并检查系列一致性。"
+  short_description: "普通卡默认 N，生成深绿收藏正面和象牙白水彩科普背面"
+  default_prompt: "使用 $biology-card，按《裸子植物》的版式制作普通 N 卡 13-1《蕨类植物》正反面各一张，并检查系列一致性。"

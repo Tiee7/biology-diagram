@@ -13,18 +13,18 @@
 
 ## 制作双面收藏卡
 
-项目内的 [`$biology-card`](.agents/skills/biology-card/SKILL.md) 以「森林秘境 · 裸子植物 · SR · No. 014-1」为基准。正面采用深松绿烫金标本画，背面采用象牙白水彩科普图。收藏卡和 9∶16 单页图鉴分别排版。
+项目内的 [`$biology-card`](.agents/skills/biology-card/SKILL.md) 以「森林秘境 · 裸子植物 · SR · No. 014-1」为基准。新卡默认普通级 N，只有已指定的卡片使用 R、SR 或 SSR。正面采用深松绿标本画，背面采用象牙白水彩科普图。收藏卡和 9∶16 单页图鉴分别排版。
 
 在支持仓库技能的 Codex 会话中打开此项目后，可使用以下指令。
 
-> $biology-card 按《裸子植物》母版制作 13-1《蕨类植物》，以肾蕨为例，正反面各一张。检查两面的编号、版框与标注。
+> $biology-card 沿用《裸子植物》的版式制作普通 N 卡 13-1《蕨类植物》，以肾蕨为例，正反面各一张。检查两面的编号、版框与标注。
 
 为获得更高的一致性，可将已选正反面和原始透明 Logo 放在仓库本地的 `.biology-card-local/` 目录，分别命名为 `014-1-front.png`、`014-1-back.png`、`logo.png`。该目录已被 Git 忽略。也可以在生成时直接附上这三张图。缺少母版时只能按文字规范试排。
 
 查看[版式与验收标准](.agents/skills/biology-card/references/style.md)或在仓库根目录用 Node.js 18+ 运行下面的命令，检查示例的两份生图提示词。此命令不生成图片。
 
 ```sh
-node .agents/skills/biology-card/scripts/brief.cjs .agents/skills/biology-card/examples/014-1.json
+node .agents/skills/biology-card/scripts/brief.cjs .agents/skills/biology-card/examples/001-1.json
 ```
 
 ## 制作计划
