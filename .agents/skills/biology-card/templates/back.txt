@@ -1,0 +1,10 @@
+Produce the corresponding BACK ONLY of this Chinese natural history collector card. Match the approved 014-1 REVERSE reference for the educational layout, and the current card's front for subject identity. Preserve the frame, positions, colors, size and scale of the paired sides. Output one flat edge-to-edge portrait print 982 × 1602 with all four corners intact. No separate setting or interface. The descriptive notes below describe artwork only. Print only the exact Chinese captions, series, SR and number specified here.
+
+LOCKED SERIES DESIGN. Thin dark forest-green outer trim. Two delicate antique gold rules at 16 and 25 px, upper pine sprig corners, lower ginkgo fans. Inside is luminous light ivory cotton paper #FFF6E3. Elegant thick green Chinese Songti headers #12391E, sharply printed near-black #211E19 body text. Detailed scientific watercolor plates and fine botanical ink lines with natural color. No UI, cards within cards, new logos or extra labels.
+TOP 3–17%: large deep green title “{{title}}” at upper left. Right “{{series}}” with dark green diamond outlined in gold enclosing gold “SR”. Below the title the exact single key statement “{{fact}}”.
+MAIN 17–53%: left 58% of inner width, one large accurate watercolor: {{subject}} Caption “{{whole}}”. Right 42% an enlarged detail of the SAME subject: {{detail}} Under it, two short lines with this exact combined text “{{caption}}”. Draw the following short fine black leaders, each ending in a small ink dot with a thin white rim. Print only the Chinese word inside quotation marks for each label, never the pointer directions.
+{{labels}}
+LOWER 53–86%: slender green rule, then a left-aligned deep green subheading “{{question}}”. Three evenly spaced, individually identifiable watercolor studies in a horizontal row. Typeset the three exact quoted names beneath their specimens, left to right, same baseline:
+{{examples}}
+FOOTER 86–98%: matching gold rule with tiny central engraved pinecone and needles. At lower left dark serif “{{number}}”. {{brand}}
+No extra prose. Keep the entire footer and all botanical labels visible.
