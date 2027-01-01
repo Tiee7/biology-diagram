@@ -6,6 +6,7 @@
 
 ## 从哪里开始
 
+- [收藏卡图册](cards/README.md) 可并排预览 4 张卡的正反面，分别打开 8 幅 PNG 原图。
 - [七年级上册选题清单](docs/topics.md) 按专题查找观察问题和每幅图要画的内容。
 - [逐图制作表](data/illustrations.csv) 每幅图占一行，可按批次、主题和图别筛选。
 - [图解制作规范](docs/production.md) 说明画幅、标注、无水印原图和品牌版的排版要求。
@@ -19,7 +20,7 @@
 
 > $biology-card 沿用《裸子植物》的版式制作普通 N 卡 13-1《蕨类植物》，以肾蕨为例，正反面各一张。检查两面的编号、版框与标注。
 
-为获得更高的一致性，可将已选正反面和原始透明 Logo 放在仓库本地的 `.biology-card-local/` 目录，分别命名为 `014-1-front.png`、`014-1-back.png`、`logo.png`。该目录已被 Git 忽略。也可以在生成时直接附上这三张图。缺少母版时只能按文字规范试排。
+仓库已收录[普通卡 001-1](cards/001-1/) 和 [SR 卡 014-1](cards/014-1/) 的正反面参考图。独立的原始透明 Logo 可放在本地 `.biology-card-local/logo.png`，该目录已被 Git 忽略。
 
 查看[版式与验收标准](.agents/skills/biology-card/references/style.md)或在仓库根目录用 Node.js 18+ 运行下面的命令，检查示例的两份生图提示词。此命令不生成图片。
 
@@ -40,4 +41,4 @@ node .agents/skills/biology-card/scripts/brief.cjs .agents/skills/biology-card/e
 
 首批为显微镜、植物细胞、动物细胞、草履虫、蕨类植物和蝗虫，计划 24 幅。其余 24 个专题各 3 幅，共 72 幅。数字表示预计工作量，同一幅图的不同画风、带标识版和无水印版均不重复计数。
 
-当前仓库收录文档、表格和制卡技能，未收录插画、Logo 或二维码文件。
+收藏卡保留画面中的品牌标识。独立 Logo、二维码和未选用的试稿不在图册中。
