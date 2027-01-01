@@ -34,3 +34,20 @@
 001-2《目镜与物镜》将两支镜筒竖直并排，分别展示目镜上端和物镜下端的镜片。001-1 可作为普通卡的构图参考，旧图已有 N 菱章。2027-01-02 起的新普通卡不印 N 或等级徽章，稀有卡才标注；已有图片保留。表中的 N 是内部等级分类，014-1 保留已选的 SR 样式。
 
 这里保存生成时的原始像素尺寸。部分正反面宽高有差异，双面打印前应在相同画布上等比放置并对齐卡框。
+
+
+## 第一章其余卡片（并发提交已有 WebP 版）
+
+「生物和细胞」34 张卡均有双面图片：25 张已保留 PNG 原图，下面 9 张来自仓库审核目录已有的 750 px 宽 WebP（750 × 1174），原始 PNG 尚未归档。不重复生成、不把 WebP 转码冒充原图。另有 014-1 SR 样卡，故上表 PNG 共 26 张。
+
+| 卡片 | 正面 WebP | 背面 WebP |
+| --- | --- | --- |
+| 008-2 番茄果实剖面 | [正面](../review/images/008-2-front.webp) | [背面](../review/images/008-2-back.webp) |
+| 008-3 植物结构层次 | [正面](../review/images/008-3-front.webp) | [背面](../review/images/008-3-back.webp) |
+| 009-1 人体循环系统 | [正面](../review/images/009-1-front.webp) | [背面](../review/images/009-1-back.webp) |
+| 009-2 心脏与心肌组织 | [正面](../review/images/009-2-front.webp) | [背面](../review/images/009-2-back.webp) |
+| 009-3 动物结构层次 | [正面](../review/images/009-3-front.webp) | [背面](../review/images/009-3-back.webp) |
+| 010-1 草履虫 | [正面](../review/images/010-1-front.webp) | [背面](../review/images/010-1-back.webp) |
+| 010-2 纤毛与口沟 | [正面](../review/images/010-2-front.webp) | [背面](../review/images/010-2-back.webp) |
+| 010-3 食物泡形成 | [正面](../review/images/010-3-front.webp) | [背面](../review/images/010-3-back.webp) |
+| 010-4 伸缩泡排水 | [正面](../review/images/010-4-front.webp) | [背面](../review/images/010-4-back.webp) |
