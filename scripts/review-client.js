@@ -130,7 +130,8 @@ function faceMarkup(card, side) {
 function cardMarkup(card) {
   const rec = recordFor(card);
   const note = [rec.note, rec.front.note && '正面 · ' + rec.front.note, rec.back.note && '背面 · ' + rec.back.note].filter(Boolean).join(' / ');
-  return '<article class="card"><div class="card-meta"><h3><span class="number">' + card.no + '</span>' + escape(card.title) +
+  const className = cardStatus(card) === 'ok' ? 'card is-approved' : 'card';
+  return '<article class="' + className + '"><div class="card-meta"><h3><span class="number">' + card.no + '</span>' + escape(card.title) +
     '</h3><span class="meta">' + escape(card.metaText) + '</span></div><div class="sides">' +
     sides.map((side) => faceMarkup(card, side)).join('') + '</div><p class="card-note">' + escape(note) + '</p></article>';
 }
