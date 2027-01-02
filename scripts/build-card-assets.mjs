@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 从 cards/<卡号>/<卡号>-front.png|back.png 生成高清卡面：
-//   card-cdn/cards/*.webp  高清卡面（760px 宽），用于静态托管
+//   card-cdn/cards/*.webp  高清卡面（760px 宽），构建产物，上传到云托管对象存储
 // 用法: node scripts/build-card-assets.mjs [--only 001-4,002-1]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -100,7 +100,7 @@ for (const id of ids) {
 
 fs.writeFileSync(path.join(CDN, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-// 静态托管入口页：方便部署工具识别为静态站点，也便于人工抽查卡面
+// 构建产物抽查页：便于人工核对已生成的卡面，不上传到对象存储
 const rows = Object.keys(manifest.cards).sort().map((id) => {
   const c = manifest.cards[id];
   return `<figure><img src="${c.front}" loading="lazy" alt="${id} 正面"><figcaption>${id} · 正面 / 背面</figcaption></figure>`;

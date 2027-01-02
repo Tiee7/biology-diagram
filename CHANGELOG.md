@@ -1,5 +1,24 @@
 # 更新记录
 
+## v0.2.4（2027-01-02）· 卡面与内容包改走微信云托管对象存储
+
+### 为什么改
+WorkBuddy 静态站 `bio-museum-cards.app.workbuddy.host` 需要 `request` / `downloadFile` 合法域名，而本小程序服务器域名由第三方平台托管、无法自行添加；WorkBuddy 云服务 Storage 又只支持登录用户访问。微信云托管「对象存储」产出 `cloud://` 文件 ID，走微信私有协议，`<image>` 与 `wx.cloud.downloadFile` 都不校验服务器域名。
+
+### 改动
+- `utils/asset-config.js`：改为 `env`（`prod-d8g6j48acb2728f10`）+ `cloudIdPrefix`，`url()` 产出 `cloud://<前缀>/<cloudPath>`；不再有 `sharecode`。
+- `app.js`：`onLaunch` 里 `wx.cloud.init({ env })`，各调用点仍显式传 `config.env`。
+- `utils/content.js`：内容包由 `wx.request` 改为 `wx.cloud.downloadFile` + `readFileSync` 解析 JSON。
+- `utils/asset-loader.js`：`cloud://` 走 `wx.cloud.downloadFile`，HTTPS 仍走 `wx.downloadFile` 兼容；缓存上限 80 → 200，淘汰缓存项时顺带删磁盘旧文件。
+- `catalog.js` 的 `remoteRel()` 以 `assetConfig.base` 切分，换成 `cloud://` 后自动得到正确 cloudPath，无需改动。
+- 包内零图片；`docs/assets.md`、`docs/roadmap.md`、`docs/image-archive.md`、README 与构建脚本注释同步为对象存储方案。
+- 回归测试桩适配 `wx.cloud.downloadFile`，新增 fileID / config.env / cloud:// 前缀 / HTTPS 兼容分支断言，10 套测试全过。
+
+### 上线前待办（需微信云托管控制台）
+- 把 `card-cdn/cards/*.webp`（26 张）与 `card-cdn/content/bundle.json` 按同名 cloudPath 上传；「存储权限」设为「所有用户可读（仅管理员可写）」。
+- 先在小程序里试读一张，确认控制台上传带元数据、前端可访问，再批量传。
+- 唯一仍需域名的是 `mp-api.app.workbuddy.host`（WorkBuddy 云服务登录/进度同步，走 `wx.request`），由第三方平台代管，真机正式版验证一次。
+
 ## v0.2.3（2027-01-02）· 内容库上线 + 卡面资产解耦 + 私人博物馆改版
 
 ### 内容库与卡面库一并上传

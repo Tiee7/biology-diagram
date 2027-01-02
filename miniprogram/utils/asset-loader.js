@@ -1,7 +1,10 @@
-// 卡面高清图加载器：卡面托管在 card-cdn/，首次使用时下载并保存到用户目录，
-// 之后直接走本地缓存；下载失败返回空串，由调用方显示占位卡背。
+// 卡面高清图加载器：卡面存于微信云托管对象存储（cloud:// 文件 ID），
+// 首次使用时用 wx.cloud.downloadFile 下载并保存到用户目录，之后直接走本地缓存；
+// 下载失败返回空串，由调用方显示占位卡背。
+// cloud:// 走微信私有协议，不经过服务器域名白名单校验。
+const assetConfig = require('./asset-config');
 const STORE_KEY = 'bio_asset_cache_v1';
-const MAX_ENTRIES = 80;
+const MAX_ENTRIES = 200;
 const inflight = {};
 
 function hasWx() {
@@ -17,7 +20,43 @@ function dir() {
 }
 
 function isRemote(src) {
-  return /^https?:\/\//i.test(src || '');
+  return /^(https?|cloud):\/\//i.test(src || '');
+}
+
+function isCloudFileID(src) {
+  return /^cloud:\/\//i.test(src || '');
+}
+
+function unlinkQuietly(p) {
+  if (!p || !hasWx()) return;
+  try {
+    const fs = wx.getFileSystemManager && wx.getFileSystemManager();
+    if (fs && fs.unlinkSync) fs.unlinkSync(p);
+  } catch (e) {
+    // 文件已被覆盖或不存在，忽略
+  }
+}
+
+// 统一返回带 tempFilePath 的结果：cloud:// 走 wx.cloud.downloadFile，HTTPS 走 wx.downloadFile
+function download(src, success, fail) {
+  try {
+    if (isCloudFileID(src)) {
+      if (!wx.cloud || !wx.cloud.downloadFile) {
+        fail();
+        return;
+      }
+      wx.cloud.downloadFile({
+        fileID: src,
+        config: { env: assetConfig.env },
+        success: success,
+        fail: fail,
+      });
+      return;
+    }
+    wx.downloadFile({ url: src, success: success, fail: fail });
+  } catch (e) {
+    fail();
+  }
 }
 
 // 不再有包内缩略图兜底，保留接口兼容调用方
@@ -143,42 +182,31 @@ function resolve(src, cb) {
     finish(fallbackFor(src));
   };
 
-  if (!wx.downloadFile) {
-    fail();
-    return;
-  }
-  try {
-    wx.downloadFile({
-      url: src,
-      success: function (r) {
-        if (!r || r.statusCode !== 200 || !r.tempFilePath) {
-          fail();
-          return;
-        }
-        if (!hasUserDataPath()) {
-          finish(r.tempFilePath);
-          return;
-        }
-        persist(r.tempFilePath, dir() + '/' + nameOf(src), function (saved) {
-          if (saved && saved.indexOf(dir()) === 0) {
-            const map = readCache();
-            map[src] = saved;
-            const keys = Object.keys(map);
-            if (keys.length > MAX_ENTRIES) {
-              for (let i = 0; i < keys.length - MAX_ENTRIES; i++) {
-                delete map[keys[i]];
-              }
-            }
-            writeCache(map);
+  download(src, function (r) {
+    if (!r || (r.statusCode && r.statusCode !== 200) || !r.tempFilePath) {
+      fail();
+      return;
+    }
+    if (!hasUserDataPath()) {
+      finish(r.tempFilePath);
+      return;
+    }
+    persist(r.tempFilePath, dir() + '/' + nameOf(src), function (saved) {
+      if (saved && saved.indexOf(dir()) === 0) {
+        const map = readCache();
+        map[src] = saved;
+        const keys = Object.keys(map);
+        if (keys.length > MAX_ENTRIES) {
+          for (let i = 0; i < keys.length - MAX_ENTRIES; i++) {
+            unlinkQuietly(map[keys[i]]);
+            delete map[keys[i]];
           }
-          finish(saved || r.tempFilePath);
-        });
-      },
-      fail: fail,
+        }
+        writeCache(map);
+      }
+      finish(saved || r.tempFilePath);
     });
-  } catch (e) {
-    fail();
-  }
+  }, fail);
 }
 
 module.exports = {

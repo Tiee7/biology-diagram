@@ -9,7 +9,7 @@
 - [版本路线图](docs/roadmap.md)（v0.2–v0.6，按 T0–T3 分级）
 - [积分机制设计](docs/points.md)（签到 6 抽、未收录卡 10 张 = 1 抽、每卡小测 0.7 抽）
 - [图片归档规则](docs/image-archive.md)（Google Drive 源图、合成成品与版本管理）
-- [卡面图片存放与加载](docs/assets.md)（本地成品 / 静态托管高清图）
+- [卡面图片存放与加载](docs/assets.md)（Google Drive 源图 / 云托管对象存储 cloud:// 卡面）
 - [更新记录](CHANGELOG.md)
 
 ## 从哪里开始

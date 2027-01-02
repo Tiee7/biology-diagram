@@ -1,4 +1,4 @@
-// 内容库加载：卡面库与知识/题库一起发布在静态托管（card-cdn/content/bundle.json）。
+// 内容库加载：知识/题库与卡面一起上传到云托管对象存储（content/bundle.json）。
 // 启动先用本地缓存（或包内默认内容）立即渲染，再后台拉取最新内容包。
 // 只有版本与当前客户端一致的内容包才会应用，避免旧内容覆盖新代码。
 const catalog = require('./catalog');
@@ -42,15 +42,23 @@ function applyLocal() {
 
 function fetchRemote() {
   return new Promise((resolve) => {
-    const url = assetConfig.url(BUNDLE_PATH);
-    if (typeof wx === 'undefined' || !wx.request) {
-      resolve({ ok: false, error: 'NO_REQUEST' });
+    const fileID = assetConfig.url(BUNDLE_PATH);
+    if (typeof wx === 'undefined' || !wx.cloud || !wx.cloud.downloadFile) {
+      resolve({ ok: false, error: 'NO_CLOUD' });
       return;
     }
-    wx.request({
-      url: url,
+    wx.cloud.downloadFile({
+      fileID: fileID,
+      config: { env: assetConfig.env },
       success(res) {
-        const bundle = res && res.statusCode === 200 ? res.data : null;
+        let bundle = null;
+        try {
+          const text = wx.getFileSystemManager().readFileSync(res.tempFilePath, 'utf8');
+          bundle = JSON.parse(text);
+        } catch (e) {
+          resolve({ ok: false, error: 'BAD_BUNDLE' });
+          return;
+        }
         if (!bundle || typeof bundle !== 'object' || !Array.isArray(bundle.cards)) {
           resolve({ ok: false, error: 'BAD_BUNDLE' });
           return;
@@ -67,7 +75,7 @@ function fetchRemote() {
         resolve({ ok: true, version: bundle.version });
       },
       fail(e) {
-        resolve({ ok: false, error: (e && e.errMsg) || 'REQUEST_FAILED' });
+        resolve({ ok: false, error: (e && e.errMsg) || 'DOWNLOAD_FAILED' });
       },
     });
   });

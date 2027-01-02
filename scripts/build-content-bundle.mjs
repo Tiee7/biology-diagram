@@ -3,7 +3,7 @@
 //   - 卡面资产库 visuals（一张卡面可被多张内容卡通过 visualId 复用）
 //   - 内容卡 cards（知识文案、展馆、稀有度、题库引用）
 //   - 题库 quiz（每题题干/选项/答案/解析）
-// 与 card-cdn/cards/ 一起发布到静态托管，小程序启动时按需拉取并缓存。
+// 与 card-cdn/cards/ 一起上传到云托管对象存储，小程序启动时按 cloud:// 拉取并缓存。
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ const quiz = require(path.join(MP, 'utils', 'quiz.js'));
 const pkg = JSON.parse(fs.readFileSync(path.join(MP, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(CDN, 'manifest.json'), 'utf8'));
 
-// 由卡面清单组成资产库（全部走静态托管高清图）
+// 由卡面清单组成资产库（全部走云托管对象存储高清图）
 const visuals = {};
 for (const [id, rec] of Object.entries(manifest.cards || {})) {
   if (!rec.front || !rec.back) continue;

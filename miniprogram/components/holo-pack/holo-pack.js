@@ -194,7 +194,7 @@ Component({
             strip: makeOffscreen(PW * PQ, (TEAR_Y + 10) * PQ),
           },
           createImage: createImage,
-          // 高清卡面在静态托管上：下载并缓存成本地文件后再交给 Canvas（无包内缩略图兜底）
+          // 高清卡面在云托管对象存储：按 cloud:// 文件 ID 下载并缓存成本地文件后再交给 Canvas
           resolveImage: (src, cb) => {
             try {
               assetLoader.resolve(src, cb);

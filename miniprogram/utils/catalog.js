@@ -1,7 +1,7 @@
 // 展馆与卡牌目录：首版内容占位数据，后续替换为正式插画与审核文案
 const assetConfig = require('./asset-config');
 
-// 卡面统一走静态托管（card-cdn/），包内不放图
+// 卡面统一走微信云托管对象存储（cloud:// 文件 ID），包内不放图
 function cdn(path) {
   return assetConfig.url(path);
 }

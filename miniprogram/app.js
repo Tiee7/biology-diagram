@@ -4,6 +4,7 @@ try {
 
 const store = require('./utils/store');
 const content = require('./utils/content');
+const assetConfig = require('./utils/asset-config');
 
 App({
   globalData: {
@@ -11,6 +12,11 @@ App({
   },
 
   onLaunch() {
+    // 初始化微信云托管对象存储环境（cloud:// 文件 ID 读取前提）
+    // 各调用点仍显式传 config.env，避免多环境时取错
+    try {
+      if (wx.cloud && wx.cloud.init) wx.cloud.init({ env: assetConfig.env });
+    } catch (_) {}
     // 先应用本地内容缓存，再后台拉取最新内容包（卡面 + 知识 + 题库）
     content.applyLocal();
     content.fetchRemote();
