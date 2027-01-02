@@ -2,6 +2,10 @@
 
 const WIDTH = 982;
 const HEIGHT = 1602;
+const PRINT_DPI = 300;
+const BLEED_MM = 3;
+// Round up pixel margins so the print file provides at least 3 mm per edge.
+const PRINT_BLEED_PX = Math.ceil(BLEED_MM * PRINT_DPI / 25.4);
 const FRONT_INK = '#efd7a3';
 const BACK_INK = '#12391e';
 const LOGO = { width: 401, height: 126, right: 864, bottom: 1530 };
@@ -27,6 +31,16 @@ function validateCard(card) {
     english: clean('english', 64).toUpperCase(),
     rarity,
     frontArtScale: card.frontArtScale ?? 1,
+  };
+}
+
+function outputCanvas(print = false) {
+  const bleed = print ? PRINT_BLEED_PX : 0;
+  return {
+    width: WIDTH + 2 * bleed,
+    height: HEIGHT + 2 * bleed,
+    bleed,
+    dpi: print ? PRINT_DPI : null,
   };
 }
 
@@ -120,4 +134,4 @@ function overlaySvg(layers) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + WIDTH + '" height="' + HEIGHT + '" viewBox="0 0 ' + WIDTH + ' ' + HEIGHT + '">\n' + svgLayers.join('\n') + '\n</svg>\n';
 }
 
-module.exports = { WIDTH, HEIGHT, LOGO, COLORS, validateCard, artTransform, buildOverlay, overlaySvg };
+module.exports = { WIDTH, HEIGHT, LOGO, COLORS, validateCard, outputCanvas, artTransform, buildOverlay, overlaySvg };

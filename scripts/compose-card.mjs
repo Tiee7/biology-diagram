@@ -7,18 +7,19 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import layout from './card-compositor/layout.cjs';
 
-const { WIDTH, HEIGHT, LOGO, COLORS, validateCard, artTransform, buildOverlay, overlaySvg } = layout;
+const { WIDTH, HEIGHT, LOGO, COLORS, validateCard, outputCanvas, artTransform, buildOverlay, overlaySvg } = layout;
 const root = fileURLToPath(new URL('../', import.meta.url));
 const local = path.join(root, '.biology-card-local');
 const requireFont = createRequire(new URL('./card-compositor/package.json', import.meta.url));
 const defaultFrame = path.join(root, 'scripts', 'card-compositor', 'n-front-1.0.svg');
 const options = Object.fromEntries(['card', 'art', 'out', 'side', 'frame', 'logo', 'chinese-font', 'latin-font'].map(key => [key, { type: 'string' }]));
 options.help = { type: 'boolean' };
+options.print = { type: 'boolean' };
 
 function run(argv) {
   const { values } = parseArgs({ args: argv, options });
   if (values.help) {
-    console.log('node scripts/compose-card.mjs --card CARD.json --art ART.png [--side front|back] [--out CARD.png]');
+    console.log('node scripts/compose-card.mjs --card CARD.json --art ART.png [--side front|back] [--print] [--out CARD.png]');
     console.log('可选：--logo LOGO.png --frame FRAME.svg --chinese-font FONT.ttf --latin-font FONT.ttf');
     return;
   }
@@ -27,7 +28,9 @@ function run(argv) {
   if (!Object.hasOwn(COLORS, side)) throw new Error('--side 仅接受 front 或 back。');
   const card = validateCard(JSON.parse(fs.readFileSync(values.card, 'utf8')));
   const artFile = fs.realpathSync(values.art);
-  const output = path.resolve(values.out ?? path.join(root, 'cards', card.id, card.id + '-' + side + '.png'));
+  const canvas = outputCanvas(values.print);
+  const suffix = values.print ? '-print.png' : '.png';
+  const output = path.resolve(values.out ?? path.join(root, 'cards', card.id, card.id + '-' + side + suffix));
   if (!/\.png$/i.test(output)) throw new Error('合成输出须使用 .png 后缀。');
   if (artFile === output || (fs.existsSync(output) && fs.realpathSync(output) === artFile)) {
     throw new Error('原图和合成成品需要不同路径。');
@@ -68,27 +71,31 @@ function run(argv) {
     const pngPath = path.join(scratch, 'card.png');
     fs.writeFileSync(textSvgPath, overlaySvg(layers));
     fs.writeFileSync(frameSvgPath, frameSvg);
-    const size = WIDTH + 'x' + HEIGHT;
+    const trimSize = WIDTH + 'x' + HEIGHT;
+    const size = canvas.width + 'x' + canvas.height;
+    const trimOffset = '+' + canvas.bleed + '+' + canvas.bleed;
     const [sourceWidth, sourceHeight] = magick(['identify', '-ping', '-format', '%w %h', artFile + '[0]']).trim().split(/\s+/).map(Number);
     const { scale, x, y } = artTransform(sourceWidth, sourceHeight, side === 'front' ? card.frontArtScale : 1);
-    const transform = [scale, 0, 0, scale, x, y].join(',');
+    const transform = [scale, 0, 0, scale, x + canvas.bleed, y + canvas.bleed].join(',');
     const args = [
       artFile + '[0]', '-background', COLORS[side], '-alpha', 'remove', '-alpha', 'off',
       '-virtual-pixel', 'mirror', '-define', 'distort:viewport=' + size + '+0+0',
       '-distort', 'AffineProjection', transform, '+repage',
       '-gravity', 'northwest',
-      '(', '-background', 'none', frameSvgPath, '-resize', size + '!', ')', '-compose', 'over', '-composite',
-      '(', '-background', 'none', textSvgPath, ')', '-compose', 'over', '-composite',
+      '(', '-background', 'none', frameSvgPath, '-resize', trimSize + '!', ')', '-geometry', trimOffset, '-compose', 'over', '-composite',
+      '(', '-background', 'none', textSvgPath, ')', '-geometry', trimOffset, '-compose', 'over', '-composite',
     ];
     if (fs.existsSync(selectedLogo)) {
       args.push('(', selectedLogo + '[0]', '-alpha', 'on', '-trim', '+repage',
         '-resize', LOGO.width + 'x' + LOGO.height + '>', ')',
-        '-gravity', 'southeast', '-geometry', '+' + (WIDTH - LOGO.right) + '+' + (HEIGHT - LOGO.bottom),
+        '-gravity', 'southeast', '-geometry', '+' + (WIDTH - LOGO.right + canvas.bleed) + '+' + (HEIGHT - LOGO.bottom + canvas.bleed),
         '-compose', 'over', '-composite');
     } else {
       console.warn('本地没有透明 Logo，已保留右下角位置。');
     }
-    magick([...args, '-strip', 'PNG24:' + pngPath]);
+    args.push('-strip');
+    if (canvas.dpi) args.push('-units', 'PixelsPerInch', '-density', String(canvas.dpi));
+    magick([...args, 'PNG24:' + pngPath]);
     fs.renameSync(pngPath, output);
     console.log(output);
   } finally {
