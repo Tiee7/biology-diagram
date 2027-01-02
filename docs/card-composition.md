@@ -11,17 +11,25 @@
 
 成品画布为 982 × 1602 px。正面系列名左对齐至 x 212，位于 y 85 附近，双语标题的中心分别为 (491, 1201) 和 (491, 1314)。背面中文标题左对齐至 x 57，位于 y 105 附近，源图知识句从下方开始。编号左对齐至 x 135，位于 y 1490 附近。两面 Logo 的右下锚点为 (864, 1530)。
 
-## 使用
+## 合成裁切版
 
 需要 Node.js 18+、ImageMagick 7 的 `magick` 命令和两款本地字体。字体可通过命令参数指定，默认用 `.biology-card-local/fonts/gbsn00lp.ttf` 与 `.biology-card-local/fonts/EBGaramond-Regular.ttf`。前者可取自 [AR PL SungtiL GB](https://github.com/deepin-community/fonts-arphic-gbsn00lp)，后者可取自 [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond)，下载的可变 TTF 也可以通过 `--latin-font` 使用。把项目原始透明 Logo 放在 `.biology-card-local/logo.png`，也可以传 `--logo`。
+
+从仓库根目录运行。先把无固定文字的正、背面源稿分别保存为示例中的 `-front-art.png` 和 `-back-art.png`。正反面共用同一份资料 JSON。
 
 ```sh
 npm install --prefix scripts/card-compositor
 
 node .agents/skills/biology-card/scripts/brief.cjs .agents/skills/biology-card/examples/001-1.json
+
 node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.json \
   --art .biology-card-local/001-1-front-art.png --side front
+
+node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.json \
+  --art .biology-card-local/001-1-back-art.png --side back
 ```
+
+上述两条合成命令分别生成 `cards/001-1/001-1-front.png` 和 `cards/001-1/001-1-back.png`。审核页使用这两个裁切版生成 WebP。
 
 `--side back` 合成背面。默认写到 `cards/<卡号>/<卡号>-<面>.png`，也可用 `--out` 指定位置。`--frame` 可使用同尺寸的 SVG 边框。插画整体靠边时可以在资料里调低 `frontArtScale`，如 [001-4](../.agents/skills/biology-card/examples/001-4.json) 使用 `0.93`。这个值只影响插画，所有文字和边框仍按同一位置叠加。
 
@@ -36,4 +44,23 @@ node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.
 
 从印刷文件四边各裁掉 36 px，得到 982 × 1602 px 的成品。正反面裁切位置相同。源图的底色和纸纹延展到出血边缘，边框、正文和 Logo 均以裁切尺寸定位。印刷 PNG 内写入 300 DPI 分辨率，交付时同时注明裁切尺寸和出血。
 
-在原合成命令后加 `--print` 输出印刷版。直接运行原命令继续输出裁切版。印刷版另存到 Drive 同一成品版本目录，审核 WebP 仍从裁切版 PNG 导出。若印厂指定其他成品尺寸或出血，以印厂规格单独校对。
+### 导出正反面印刷版
+
+用与裁切版相同的**源图和资料 JSON**，在正反面命令中分别加 `--print`。
+
+```sh
+node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.json \
+  --art .biology-card-local/001-1-front-art.png --side front --print
+
+node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.json \
+  --art .biology-card-local/001-1-back-art.png --side back --print
+```
+
+输出为 `cards/001-1/001-1-front-print.png` 和 `cards/001-1/001-1-back-print.png`。印刷文件的裁切区域从左上偏移 (36, 36) px 开始，宽 982 px，高 1602 px。
+
+### 交付检查
+
+- 核对正反面的裁切版为 982 × 1602 px，印刷版为 1054 × 1674 px、300 DPI。
+- 检查四边纸纹连续，裁切线外只有底色与延展纸纹。裁掉出血后，边框、文字、编号和 Logo 的位置与裁切版对齐。
+- 对照卡号与面别。把裁切版和印刷版一起存入 Drive 的同一成品版本目录，审核页更新仍使用裁切版。
+- 给印厂交付 `-print.png` 时注明每边 3 mm 出血。若印厂提供不同成品尺寸或出血要求，按供应商规格另行确认。
