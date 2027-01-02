@@ -22,7 +22,7 @@
 - **cloudPath 规则**：对象存储根目录相对路径，不要以 `/` 开头；与 `card-cdn/` 下相对路径一致（`cards/xxx.webp`、`content/bundle.json`）。官方：无论层级文件还是根目录文件，cloudid 前缀都不变，变化的只有后面的路径
 - **入口**：微信云托管控制台 →「对象存储」→「存储管理」上传（支持多选文件、拖入文件夹）；「存储配置」可看桶名、地域、安全域名与缓存配置；点文件名称在右侧详情看 FileID、上传者 OpenID、下载地址
 - **存储权限必须设公开读**：切到「存储权限」选「所有用户可读（仅管理员可写）」。权限设置仅对前端（小程序端/网页 SDK）生效，控制台始终有全部读写权限——控制台能预览不代表小程序能读；卡池未登录也要看。该预设为 `read: true`，不依赖元数据校验
-- 需上传 26 张 WebP + `content/bundle.json`；`index.html`、`manifest.json`、`.DS_Store` 不上传
+- 需上传 26 张 WebP + `content/bundle.json`；`index.html`、`manifest.json`、`.DS_Store` 不上传。原因：小程序代码零引用它们——`manifest.json` 是 `scripts/build-card-assets.mjs` 生成、`scripts/build-content-bundle.mjs` 读取的本地构建中间产物；`index.html` 是给浏览器看的卡面抽查页（`<img src="cards/...">` 相对路径），属静态站入口而非运行时资源。两者留在本地供构建和抽查即可；若确需浏览器抽查页，可放「拓展功能 → 静态资源存储」，但那要另传一份卡图，没必要
 - 官方提醒「文件缺少元数据时，小程序端无法访问」：控制台上传后先在小程序里试读一张，再批量传；用 `wx.cloud.uploadFile` / CLI 上传会带元数据，更稳
 
 ## 内容库与「一卡面多内容」
