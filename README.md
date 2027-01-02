@@ -8,12 +8,13 @@
 
 - [版本路线图](docs/roadmap.md)（v0.2–v0.6，按 T0–T3 分级）
 - [积分机制设计](docs/points.md)（签到 6 抽、未收录卡 10 张 = 1 抽、每卡小测 0.7 抽）
-- [卡面图片存放与加载](docs/assets.md)（PNG 原图 / 静态托管高清图）
+- [图片归档规则](docs/image-archive.md)（Google Drive 源图、合成成品与版本管理）
+- [卡面图片存放与加载](docs/assets.md)（本地成品 / 静态托管高清图）
 - [更新记录](CHANGELOG.md)
 
 ## 从哪里开始
 
-- [收藏卡图册](cards/README.md) 收录全部 96 张卡的正反面目录。PNG 原图不进 Git，统一存放 Google Drive；本地保留原图即可直接预览。
+- [收藏卡图册](cards/README.md) 可预览全部 96 张卡的正反面 WebP。全尺寸源图和合成 PNG 按[归档规则](docs/image-archive.md)保存。
 - [卡牌分组审核页](review/index.html) 按 5 大板块 / 30 个专题分组浏览、放大核对并导出修改清单。
 - [七年级上册选题清单](docs/topics.md) 按专题查找观察问题和每幅图要画的内容。
 - [逐图制作表](data/illustrations.csv) 每幅图占一行，可按批次、主题和图别筛选。
@@ -23,8 +24,8 @@
 ## 移动端压缩图与审核目录（Agent / 协作约定）
 
 - **移动端压缩图目录**：`review/images/`（相对仓库根目录），存放全部卡牌的手机清晰版 WebP，命名与原图一致：`<卡号>-front.webp`、`<卡号>-back.webp`（例如 `review/images/004-1-front.webp`）。
-- **压缩规格**：750px 宽、WebP（`-sharp_yuv`、默认 `q=76`、单张上限 `160 KB` 自动微调），手机上可清晰看清背面小字与引线；全部 96 张卡（192 幅）均有审核图，总计约 18.5 MiB。PNG 原图不入库，统一存放 Google Drive。重画的 011-1 和 030-1 保留 750 px 宽，审核 WebP 暂以高画质版本入库。
-- **审核页面**：`review/index.html`，直接读取 `review/images/` 预览并链接 `cards/` 原图（本地或 Google Drive 有原图时可打开）。
+- **压缩规格**：750px 宽、WebP（`-sharp_yuv`、默认 `q=76`、单张上限 `160 KB` 自动微调），手机上可清晰看清背面小字与引线；全部 96 张卡（192 幅）均有审核图，总计约 18.5 MiB。全尺寸源图和合成 PNG 统一归档到 Google Drive。重画的 011-1 和 030-1 保留 750 px 宽，审核 WebP 暂以高画质版本入库。
+- **审核页面**：`review/index.html`，直接读取 `review/images/` 预览。构建时存在的本地合成 PNG 可从放大视图打开。
 - **常用命令**：
   ```sh
   # 压缩单张图片（默认在同目录生成 *.mobile.webp，可用 --out-dir 指定到 review/images）
@@ -48,7 +49,7 @@
 
 > $biology-card 沿用《裸子植物》的版式制作普通 N 卡 13-1《蕨类植物》，以肾蕨为例，正反面各一张。检查两面的编号、版框与标注。
 
-仓库已收录[普通卡 001-1](cards/001-1/) 和 [SR 卡 014-1](cards/014-1/) 的正反面参考图。独立的原始透明 Logo 可放在本地 `.biology-card-local/logo.png`，该目录已被 Git 忽略。
+普通卡 001-1 和 SR 卡 014-1 的正反面可在[审核页](review/index.html)查看。独立的原始透明 Logo 可放在本地 `.biology-card-local/logo.png`，该目录已被 Git 忽略。
 
 查看[版式与验收标准](.agents/skills/biology-card/references/style.md)或在仓库根目录用 Node.js 18+ 运行下面的命令，检查示例的两份生图提示词。此命令不生成图片。
 

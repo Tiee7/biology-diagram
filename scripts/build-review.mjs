@@ -88,7 +88,6 @@ const compressOpts = {
   force,
 };
 
-let totalSrcBytes = 0;
 let totalWebpBytes = 0;
 let newlyCompressed = 0;
 
@@ -112,10 +111,9 @@ const cards = csvRows.map((row) => {
 
   for (const side of ['front', 'back']) {
     const src = path.join(CARDS_DIR, no, `${no}-${side}.png`);
+    const dest = path.join(REVIEW_IMG_DIR, `${no}-${side}.webp`);
     if (fs.existsSync(src)) {
-      const dest = path.join(REVIEW_IMG_DIR, `${no}-${side}.webp`);
       const res = compressOne(src, dest, compressOpts);
-      totalSrcBytes += res.srcBytes;
       totalWebpBytes += res.destBytes;
       if (!res.skipped) newlyCompressed += 1;
       cardData[side] = {
@@ -123,6 +121,15 @@ const cards = csvRows.map((row) => {
         raw: `../cards/${no}/${no}-${side}.png`,
         srcKb: Number((res.srcBytes / 1024).toFixed(1)),
         webpKb: Number((res.destBytes / 1024).toFixed(1)),
+      };
+    } else if (fs.existsSync(dest)) {
+      const bytes = fs.statSync(dest).size;
+      totalWebpBytes += bytes;
+      cardData[side] = {
+        webp: `images/${no}-${side}.webp`,
+        raw: null,
+        srcKb: null,
+        webpKb: Number((bytes / 1024).toFixed(1)),
       };
     }
   }
@@ -132,9 +139,7 @@ const cards = csvRows.map((row) => {
 const summary = {
   generatedAt: new Date().toISOString(),
   totalCards: cards.length,
-  totalSrcMb: Number((totalSrcBytes / (1024 * 1024)).toFixed(1)),
   totalWebpMb: Number((totalWebpBytes / (1024 * 1024)).toFixed(1)),
-  savedPct: totalSrcBytes > 0 ? Number(((1 - totalWebpBytes / totalSrcBytes) * 100).toFixed(1)) : 0,
 };
 
 const html = `<!doctype html>
@@ -516,7 +521,7 @@ const html = `<!doctype html>
   <div class="top-row">
     <div>
       <h1>生物博物志 · 卡牌分组审核台</h1>
-      <div class="sub">共 ${summary.totalCards} 张卡（移动端压缩图 ${summary.totalWebpMb} MB，较原图 ${summary.totalSrcMb} MB 减小 ${summary.savedPct}%）· 点击卡面可放大查看细节</div>
+      <div class="sub">共 ${summary.totalCards} 张卡（审核图 ${summary.totalWebpMb} MiB）· 点击卡面可放大查看细节</div>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -546,7 +551,7 @@ const html = `<!doctype html>
   <div class="lb-top">
     <div id="lbTitle"></div>
     <div style="display:flex;gap:8px;align-items:center">
-      <a id="lbRawLink" href="#" target="_blank" style="color:var(--gold);text-decoration:none;font-size:12px">打开原图PNG ↗</a>
+      <a id="lbRawLink" hidden target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;font-size:12px">打开本地合成 PNG ↗</a>
       <button id="lbClose">关闭 (Esc)</button>
     </div>
   </div>
@@ -803,10 +808,13 @@ function renderLightbox() {
   const rev = getReview(c.no);
   document.getElementById('lbTitle').textContent =
     \`\${c.no} \${c.title}（\${lbSide === 'front' ? '正面' : '背面'} · \${STATUS_LABELS[rev.status]}） [\${lbIndex + 1}/\${flatVisible.length}]\`;
-  if (imgData) {
-    document.getElementById('lbImg').src = imgData.webp;
-    document.getElementById('lbRawLink').href = imgData.raw;
-  }
+  const image = document.getElementById('lbImg');
+  const link = document.getElementById('lbRawLink');
+  if (imgData) image.src = imgData.webp;
+  else image.removeAttribute('src');
+  link.hidden = !imgData?.raw;
+  if (imgData?.raw) link.href = imgData.raw;
+  else link.removeAttribute('href');
 }
 
 document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('open');
@@ -894,4 +902,4 @@ renderMain();
 
 fs.writeFileSync(path.join(REVIEW_DIR, 'index.html'), html);
 console.log(`审核页已生成：review/index.html（共 ${cards.length} 张卡）`);
-console.log(`预览图压缩完成：新压缩 ${newlyCompressed} 张 | 总体积 ${summary.totalSrcMb} MB → ${summary.totalWebpMb} MB（减小 ${summary.savedPct}%）`);
+console.log(`审核图已就绪：新压缩 ${newlyCompressed} 张，总体积 ${summary.totalWebpMb} MiB`);
