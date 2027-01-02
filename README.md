@@ -15,7 +15,7 @@
 ## 从哪里开始
 
 - [收藏卡图册](cards/README.md) 可预览全部 96 张卡的正反面 WebP。全尺寸源图和合成 PNG 按[归档规则](docs/image-archive.md)保存。
-- [卡牌分组审核页](review/index.html) 按 5 大板块 / 30 个专题分组浏览、放大核对并导出修改清单。
+- [卡牌审核台](review/index.html) 按专题浏览正反面、记录返修并导出出图任务。备份、导入和版本复核见[审核流程](docs/review.md)。
 - [七年级上册选题清单](docs/topics.md) 按专题查找观察问题和每幅图要画的内容。
 - [逐图制作表](data/illustrations.csv) 每幅图占一行，可按批次、主题和图别筛选。
 - [图解制作规范](docs/production.md) 说明画幅、标注、无水印原图和品牌版的排版要求。

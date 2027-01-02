@@ -2,755 +2,566 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>生物博物志 · 卡牌分组审核台（96 张）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡牌审核台 · 小初高生物博物志</title>
 <style>
-  :root {
-    --bg: #0b1f17;
-    --panel: #122d22;
-    --card: #16382a;
-    --border: rgba(230, 187, 100, 0.22);
-    --gold: #e6bb64;
-    --text: #f3ecd9;
-    --muted: #9eb7a9;
-    --ok: #34c77b;
-    --warn: #f5a623;
-    --bad: #f25f5c;
-    --info: #5aa9e6;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    line-height: 1.5;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(11, 31, 23, 0.94);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-  }
-  .top-row {
-    max-width: 1400px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  h1 {
-    margin: 0;
-    font-size: 18px;
-    color: var(--gold);
-    letter-spacing: 0.5px;
-  }
-  .sub {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-  }
-  .pill {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-  }
-  .pill.ok { border-color: rgba(52,199,123,0.5); color: #7ef2b2; }
-  .pill.bad { border-color: rgba(242,95,92,0.5); color: #ff9c9a; }
-  .pill.pending { color: var(--muted); }
-
-  .toolbar {
-    max-width: 1400px;
-    margin: 10px auto 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  button, select, input[type="search"] {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  button:hover { border-color: var(--gold); }
-  button.active {
-    background: var(--gold);
-    color: #0b1f17;
-    font-weight: 600;
-    border-color: var(--gold);
-  }
-  input[type="search"] {
-    cursor: text;
-    min-width: 180px;
-    flex: 1 1 180px;
-    max-width: 280px;
-  }
-  .actions {
-    margin-left: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  main {
-    max-width: 1400px;
-    margin: 16px auto 60px;
-    padding: 0 16px;
-  }
-  .unit-section {
-    margin-bottom: 28px;
-  }
-  .unit-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 4px;
-    margin-bottom: 12px;
-    border-bottom: 2px solid var(--border);
-  }
-  .unit-title {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--gold);
-  }
-  .topic-group {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .topic-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 12px 14px;
-    background: rgba(230, 187, 100, 0.06);
-    cursor: pointer;
-    user-select: none;
-  }
-  .topic-head-left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .topic-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .topic-q {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .topic-head-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .topic-body {
-    padding: 14px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    gap: 14px;
-  }
-  .topic-group.collapsed .topic-body { display: none; }
-
-  .card-box {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: border-color 0.15s;
-  }
-  .card-box.st-ok { border-color: rgba(52,199,123,0.65); }
-  .card-box.st-front, .card-box.st-back { border-color: rgba(245,166,35,0.75); }
-  .card-box.st-redo { border-color: rgba(242,95,92,0.8); }
-
-  .card-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .card-no {
-    font-weight: 700;
-    color: var(--gold);
-    font-size: 14px;
-  }
-  .card-title {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .card-desc {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .size-badge {
-    font-size: 11px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .img-wrap {
-    position: relative;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #06140f;
-    aspect-ratio: 1003 / 1569;
-    cursor: zoom-in;
-  }
-  .img-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .side-tag {
-    position: absolute;
-    left: 6px;
-    top: 6px;
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(0,0,0,0.65);
-    color: #fff;
-  }
-  .kb-tag {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    font-size: 10px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: rgba(0,0,0,0.65);
-    color: #d8e6df;
-  }
-
-  .review-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .review-bar button {
-    flex: 1 1 auto;
-    padding: 5px 6px;
-    font-size: 12px;
-  }
-  .review-bar button.sel-ok { background: var(--ok); color: #052012; border-color: var(--ok); font-weight: 600; }
-  .review-bar button.sel-front, .review-bar button.sel-back { background: var(--warn); color: #241500; border-color: var(--warn); font-weight: 600; }
-  .review-bar button.sel-redo { background: var(--bad); color: #fff; border-color: var(--bad); font-weight: 600; }
-
-  .note-input {
-    width: 100%;
-    background: rgba(0,0,0,0.22);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 6px;
-    color: var(--text);
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-  .note-input::placeholder { color: rgba(158,183,169,0.55); }
-
-  /* Lightbox */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(4, 12, 9, 0.94);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-  }
-  .lightbox.open { display: flex; }
-  .lb-top {
-    width: 100%;
-    max-width: 960px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-    font-size: 13px;
-  }
-  .lb-img-box {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 100%;
-  }
-  .lb-img-box img {
-    max-height: calc(100vh - 135px);
-    max-width: 94vw;
-    border-radius: 8px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-  }
-  .lb-controls {
-    margin-top: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-  }
-
-  /* Modal */
-  .modal {
-    position: fixed;
-    inset: 0;
-    z-index: 110;
-    background: rgba(0,0,0,0.75);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal.open { display: flex; }
-  .modal-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    width: 100%;
-    max-width: 720px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .modal-card textarea {
-    width: 100%;
-    height: 300px;
-    background: #081711;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-  }
-
-  @media (max-width: 640px) {
-    .topic-body { grid-template-columns: 1fr; padding: 10px; }
-    header { padding: 10px 12px; }
-    main { padding: 0 10px; }
-  }
+:root{color-scheme:dark;--base:#101e18;--surface:#182a22;--panel:#1e3328;--line:#3c5144;--paper:#f0ead9;--muted:#b0c0b3;--gold:#e6c788;--green:#9dcaab;--alert:#f0af8b;--purple:#ccb5e0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--paper);font-size:14px}
+h1,h2,h3,p{margin:0} button,input,select,textarea{font:inherit} button,a,input,select,textarea{outline-offset:3px} a{color:var(--gold)} button,select,input,textarea{border:1px solid var(--line);border-radius:8px;background:#15271f;color:var(--paper)}
+button,select{min-height:38px;padding:8px 11px} button{cursor:pointer} button:disabled{opacity:.5;cursor:default} button:hover:not(:disabled){border-color:var(--gold)} button.primary{background:var(--gold);border-color:var(--gold);color:#14231a;font-weight:700}
+textarea,input{padding:9px 12px} input[type=search]{width:100%} :focus-visible{outline:2px solid var(--gold)}
+.wrapper{max-width:1510px;margin:auto;padding-inline:clamp(16px,4vw,56px)}
+.masthead{border-bottom:1px solid var(--line);background:#14261d}
+.masthead .wrapper{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-block:22px}
+.brand{font-size:13px;color:var(--gold);letter-spacing:.13em} h1{font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;font-size:clamp(28px,4vw,48px);line-height:1.22;margin-top:6px}
+.tools,.filters,.card-meta,.sides,.side-head,.dialog-head,.viewer-buttons,.side-actions,.exports,.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.workflow{display:grid;grid-template-columns:minmax(250px,1fr) minmax(220px,1fr);gap:20px;align-items:center;padding-block:22px}
+.workflow h2{font-size:16px;margin-bottom:6px}.muted,.workflow p{color:var(--muted)} .stats{justify-content:flex-end;font-variant-numeric:tabular-nums}
+.stat{display:grid;gap:4px;flex:1 1 82px;min-width:82px;max-width:133px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.stat strong{font-size:23px;font-weight:650}.stat span{color:var(--muted);font-size:12px}.stat.issue strong{color:var(--alert)}.stat.ok strong{color:var(--green)}
+.filters{padding:13px;border:1px solid var(--line);background:var(--surface);border-radius:11px}
+.filters label{display:grid;gap:4px;color:var(--muted);font-size:12px}.filters .query{flex:1 1 210px}.filters input,.filters select{font-size:14px}.filters button{align-self:end}
+.meta-line{display:flex;justify-content:space-between;gap:12px;padding-block:13px;color:var(--muted);font-size:13px}
+.topic{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);margin-bottom:14px}
+.topic summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;padding:13px 15px;list-style:none}.topic summary::before{content:"▸";color:var(--gold)}.topic[open] summary::before{content:"▾"} .topic summary::-webkit-details-marker{display:none}
+.topic summary strong{font-size:16px}.topic summary small{color:var(--muted);flex:1}.topic summary span{font-size:12px;color:var(--gold);white-space:nowrap}
+.topic-actions{display:flex;justify-content:flex-end;padding:0 12px 8px}.topic-actions button{font-size:12px;min-height:30px;padding:4px 8px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:0 12px 12px;align-items:start}
+.card{padding:11px;border:1px solid var(--line);border-radius:9px;background:#14251d;max-width:460px;width:100%}.card:has(.state-fix,.state-redraw){border-color:#896b56}
+.card-meta{align-items:baseline;justify-content:space-between;padding-bottom:9px}.card h3{font-size:15px}.number{font:12px ui-monospace,SFMono-Regular,monospace;color:var(--gold);margin-right:5px}.meta{font-size:11px;color:var(--muted)}.sides{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.face{min-width:0;width:100%;display:block;padding:0;overflow:hidden;background:#0c1812;border-radius:7px;text-align:left}
+.face img,.missing{display:block;width:100%;aspect-ratio:982/1602;object-fit:contain;background:#0c1812}.missing{display:grid;place-items:center;color:var(--muted);font-size:12px}
+.side-head{justify-content:space-between;gap:4px;min-height:33px;padding:5px 7px;font-size:12px}.state-ok{color:var(--green)}.state-fix,.state-redraw{color:var(--alert)}.state-changed{color:var(--purple)}
+.card-note{margin-top:7px;color:var(--muted);overflow-wrap:anywhere;font-size:12px}.card-note:empty{display:none}
+.empty{border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted);padding:32px}
+dialog{width:min(1160px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--line);padding:0;border-radius:14px;background:var(--surface);color:var(--paper);overflow:auto}
+dialog::backdrop{background:#07110bdc} .dialog-head{justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px}.dialog-head h2{font-size:17px} .dialog-head .meta{margin-top:3px}
+.inspect{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
+.preview{padding:12px;background:#0c1913}.viewer-buttons{justify-content:center;margin-bottom:10px}.viewer-buttons button{min-height:34px;padding:5px 9px}
+.viewer{margin:0;min-height:180px;max-height:calc(100dvh - 175px);overflow:auto;display:block;overscroll-behavior:contain;text-align:center}.viewer img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 195px);margin:auto;object-fit:contain}.viewer[data-zoom] img{max-width:none;max-height:none;width:var(--zoom);height:auto}.viewer .missing{min-height:150px;aspect-ratio:auto}
+.editor{display:grid;align-content:start;gap:12px;padding:14px 16px;min-width:0}
+.pill{padding:3px 8px;border:1px solid var(--line);border-radius:20px;font-size:12px;background:#14251d}.editor label{display:grid;gap:5px}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:9px;margin:0} legend{color:var(--muted);font-size:12px} fieldset label{display:inline-flex!important;align-items:center;gap:3px;margin-right:8px;line-height:28px}
+.editor textarea,.export-body textarea{width:100%;resize:vertical}.editor textarea{min-height:76px} details.archive{font-size:12px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere} details.archive p{margin-top:6px}.editor .side-actions{justify-content:space-between}
+button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)} .small{font-size:12px}.toast{min-height:18px;color:var(--gold);padding-bottom:16px} .export-body{padding:14px}.export-body textarea{min-height:240px;font:13px ui-monospace,monospace}.export-body .exports{justify-content:flex-end;margin-top:12px}
+@media(max-width:720px){.workflow{grid-template-columns:1fr;gap:12px}.stats{justify-content:flex-start}.stat{max-width:none}.inspect{grid-template-columns:1fr}.viewer{max-height:43dvh}.viewer img{max-height:43dvh}.topic summary small{display:none}.dialog-head{padding:9px 12px}.dialog-head button{min-height:34px}.side-head{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top-row">
-    <div>
-      <h1>生物博物志 · 卡牌分组审核台</h1>
-      <div class="sub">共 96 张卡（审核图 18.5 MiB）· 点击卡面可放大查看细节</div>
-    </div>
-    <div class="stats" id="stats"></div>
-  </div>
-  <div class="toolbar">
-    <div class="tabs" id="unitTabs"></div>
-    <select id="statusFilter">
-      <option value="all">全部状态</option>
-      <option value="pending">待审核</option>
-      <option value="ok">已通过</option>
-      <option value="issue">需修改（含正/背/重画）</option>
-      <option value="front">仅修正面</option>
-      <option value="back">仅修背面</option>
-      <option value="redo">需重画</option>
-    </select>
-    <input type="search" id="searchInput" placeholder="搜索卡号 / 专题 / 画面...">
-    <div class="actions">
-      <button id="toggleAllBtn">全部折叠</button>
-      <button id="exportMdBtn">导出修改清单</button>
-      <button id="exportJsonBtn">备份JSON</button>
+<header class="masthead">
+  <div class="wrapper">
+    <div><p class="brand">小初高生物博物志</p><h1>卡牌审核台</h1></div>
+    <div class="tools">
+      <button type="button" id="backup">备份记录</button>
+      <button type="button" id="restore">导入记录</button>
+      <button type="button" id="export" class="primary">导出返修单</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
 </header>
-
-<main id="app"></main>
-
-<div class="lightbox" id="lightbox">
-  <div class="lb-top">
-    <div id="lbTitle"></div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <a id="lbRawLink" hidden target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;font-size:12px">打开本地合成 PNG ↗</a>
-      <button id="lbClose">关闭 (Esc)</button>
-    </div>
+<main class="wrapper">
+  <section class="workflow">
+    <div><h2>七年级上册</h2><p id="about"></p></div>
+    <div id="stats" class="stats" aria-label="审核进度"></div>
+  </section>
+  <div class="filters" aria-label="筛选卡牌">
+    <label class="query">搜索<input type="search" id="query" placeholder="卡号、专题或审核备注"></label>
+    <label>课程板块<select id="unit"><option value="">全部板块</option></select></label>
+    <label>审核状态<select id="status"><option value="">全部状态</option><option value="pending">待审核</option><option value="ok">已通过</option><option value="issue">需返修</option><option value="changed">图片已更新</option><option value="missing">缺审核图</option></select></label>
+    <button type="button" id="collapse">折叠专题</button>
   </div>
-  <div class="lb-img-box"><img id="lbImg" src="" alt=""></div>
-  <div class="lb-controls">
-    <button id="lbPrev">← 上一张</button>
-    <button id="lbFlip">翻面 (Space)</button>
-    <button id="lbNext">下一张 →</button>
-    <button id="lbMarkOk">✓ 通过 (1)</button>
-    <button id="lbMarkFront">修正面 (2)</button>
-    <button id="lbMarkBack">修背面 (3)</button>
-    <button id="lbMarkRedo">重画 (4)</button>
-  </div>
-</div>
-
-<div class="modal" id="exportModal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong id="modalTitle" style="color:var(--gold)">导出修改清单</strong>
-      <button id="modalClose">关闭</button>
+  <div class="meta-line"><span id="resultCount" aria-live="polite"></span><span>点击任一面查看与审核</span></div>
+  <p id="message" class="toast" role="status" hidden></p>
+  <div id="groups"></div>
+</main>
+<dialog id="inspector" aria-labelledby="inspectTitle">
+  <header class="dialog-head">
+    <div><h2 id="inspectTitle"></h2><p class="meta" id="inspectMeta"></p></div>
+    <div class="viewer-buttons">
+      <button type="button" id="previous" aria-label="上一张">← 上一张</button>
+      <button type="button" id="next" aria-label="下一张">下一张 →</button>
+      <button type="button" id="closeInspect">关闭</button>
     </div>
-    <textarea id="exportText" readonly></textarea>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button id="copyBtn">复制到剪贴板</button>
-      <button id="downloadBtn">下载文件</button>
+  </header>
+  <div class="inspect">
+    <div class="preview">
+      <div class="viewer-buttons">
+        <button type="button" id="showFront">正面</button>
+        <button type="button" id="showBack">背面</button>
+        <button type="button" id="zoom">适合窗口</button>
+      </div>
+      <figure class="viewer" id="viewer"><img id="picture" alt=""><span id="missingPicture" class="missing" hidden></span></figure>
     </div>
+    <form class="editor" id="reviewForm">
+      <p id="focusQuestion" class="muted"></p>
+      <label>当前面判定<select id="faceStatus"><option value="pending">待审核</option><option value="ok">通过</option><option value="fix">需修改</option><option value="redraw">需重画</option></select></label>
+      <fieldset id="issueTags"><legend>问题类型</legend>
+        <label><input type="checkbox" value="layout">边框 / Logo</label>
+        <label><input type="checkbox" value="text">文字</label>
+        <label><input type="checkbox" value="art">插画 / 透视</label>
+        <label><input type="checkbox" value="science">知识 / 标注</label>
+      </fieldset>
+      <label>当前面备注<textarea id="faceNote" rows="3" maxlength="1600" placeholder="写出具体的位置和改法"></textarea></label>
+      <label id="legacyNoteLabel" hidden>旧版整卡备注<textarea id="legacyNote" rows="2" maxlength="1600"></textarea></label>
+      <p id="revisionInfo" class="small muted"></p>
+      <details class="archive"><summary>归档位置</summary><p id="sourcePath"></p><p id="compositePath"></p><p><a id="localPng" target="_blank" rel="noopener" hidden>打开本地合成 PNG ↗</a></p></details>
+      <div class="side-actions"><button type="button" id="passPair">两面通过</button><button type="submit" id="saveFace" class="primary">保存当前面</button></div>
+      <p id="inspectMessage" class="small muted" role="status"></p>
+    </form>
   </div>
-</div>
-
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <header class="dialog-head"><h2 id="exportTitle"></h2><button type="button" id="closeExport">关闭</button></header>
+  <div class="export-body">
+    <div id="exportFormats" class="exports">
+      <button id="exportMd" type="button">Markdown</button><button id="exportJson" type="button">出图任务 JSON</button>
+    </div>
+    <textarea id="output" readonly rows="14" aria-label="导出内容"></textarea>
+    <div class="exports"><span id="exportFeedback" role="status"></span><button type="button" id="copy">复制</button><button type="button" id="download" class="primary">下载</button></div>
+  </div>
+</dialog>
+<script type="application/json" id="reviewData">{"term":"07a","totalWebpMiB":18.5,"cards":[{"no":"001-1","rawNo":"01-1","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"显微镜","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"主题","scene":"光学显微镜全貌","front":{"webp":"images/001-1-front.webp","raw":null,"revision":"0584e34deee6","webpKb":84.5},"back":{"webp":"images/001-1-back.webp","raw":null,"revision":"d38683a696cd","webpKb":98.2}},{"no":"001-2","rawNo":"01-2","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"目镜与物镜","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"局部或对比","scene":"目镜与物镜特写","front":{"webp":"images/001-2-front.webp","raw":null,"revision":"455bd693102b","webpKb":73.1},"back":{"webp":"images/001-2-back.webp","raw":null,"revision":"f14b1d75b095","webpKb":67.3}},{"no":"001-3","rawNo":"01-3","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"低倍与高倍视野","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"情境或过程","scene":"同一标本的低倍与高倍视野","front":{"webp":"images/001-3-front.webp","raw":null,"revision":"2b9635994238","webpKb":102.6},"back":{"webp":"images/001-3-back.webp","raw":null,"revision":"a769fc0f2b8e","webpKb":114.6}},{"no":"001-4","rawNo":"01-4","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"显微镜倒像","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"拓展","scene":"载玻片上的字母与镜中倒像","front":{"webp":"images/001-4-front.webp","raw":null,"revision":"02d7e1a8598a","webpKb":91.2},"back":{"webp":"images/001-4-back.webp","raw":null,"revision":"69a1f0d00b6f","webpKb":75.6}},{"no":"002-1","rawNo":"02-1","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"植物细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"主题","scene":"成熟绿色叶肉细胞剖面","front":{"webp":"images/002-1-front.webp","raw":null,"revision":"f9228e3bfd85","webpKb":78.1},"back":{"webp":"images/002-1-back.webp","raw":null,"revision":"b60a74237af8","webpKb":84.6}},{"no":"002-2","rawNo":"02-2","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"细胞壁与细胞膜","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"局部或对比","scene":"细胞壁与紧贴其内侧的细胞膜","front":{"webp":"images/002-2-front.webp","raw":null,"revision":"c2a047c3b631","webpKb":79.8},"back":{"webp":"images/002-2-back.webp","raw":null,"revision":"6a7efa8815f7","webpKb":86.3}},{"no":"002-3","rawNo":"02-3","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"叶片里的细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"情境或过程","scene":"从整片叶放大到一群叶肉细胞","front":{"webp":"images/002-3-front.webp","raw":null,"revision":"b34d81e4209e","webpKb":90.3},"back":{"webp":"images/002-3-back.webp","raw":null,"revision":"4d9deae01aa1","webpKb":97.8}},{"no":"002-4","rawNo":"02-4","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"叶肉与根毛细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"拓展","scene":"叶肉细胞与根毛细胞对照","front":{"webp":"images/002-4-front.webp","raw":null,"revision":"054fb94d2d90","webpKb":82.6},"back":{"webp":"images/002-4-back.webp","raw":null,"revision":"e6e7dd9dae0e","webpKb":85.1}},{"no":"003-1","rawNo":"03-1","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"动物细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"主题","scene":"口腔上皮细胞结构","front":{"webp":"images/003-1-front.webp","raw":null,"revision":"53cfd5b38d21","webpKb":74.2},"back":{"webp":"images/003-1-back.webp","raw":null,"revision":"a09a00ee2d9e","webpKb":80.3}},{"no":"003-2","rawNo":"03-2","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"动物细胞结构","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"局部或对比","scene":"细胞膜、细胞质与细胞核的位置","front":{"webp":"images/003-2-front.webp","raw":null,"revision":"6468748beed8","webpKb":81.1},"back":{"webp":"images/003-2-back.webp","raw":null,"revision":"83f555890d14","webpKb":81.7}},{"no":"003-3","rawNo":"03-3","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"口腔上皮细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"情境或过程","scene":"口腔内壁上排列的细胞","front":{"webp":"images/003-3-front.webp","raw":null,"revision":"31e8b24b5d9b","webpKb":71.5},"back":{"webp":"images/003-3-back.webp","raw":null,"revision":"b8004914090e","webpKb":78.4}},{"no":"003-4","rawNo":"03-4","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"神经与肌细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"拓展","scene":"神经细胞与肌细胞的外形","front":{"webp":"images/003-4-front.webp","raw":null,"revision":"d94f8a362e55","webpKb":73.3},"back":{"webp":"images/003-4-back.webp","raw":null,"revision":"5bc5ebdad044","webpKb":82.8}},{"no":"004-1","rawNo":"04-1","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"动植物细胞对比","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"主题","scene":"叶肉与口腔上皮细胞并列","front":{"webp":"images/004-1-front.webp","raw":null,"revision":"87fcd8b7ebae","webpKb":77.7},"back":{"webp":"images/004-1-back.webp","raw":null,"revision":"e5f9b579533a","webpKb":92.3}},{"no":"004-2","rawNo":"04-2","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"细胞边界对比","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"局部或对比","scene":"两种细胞的边界放大","front":{"webp":"images/004-2-front.webp","raw":null,"revision":"c63e84a4189d","webpKb":78.5},"back":{"webp":"images/004-2-back.webp","raw":null,"revision":"69b3df2b748c","webpKb":91.6}},{"no":"004-3","rawNo":"04-3","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"定位两种细胞","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"情境或过程","scene":"从叶片与口腔内壁定位两种细胞","front":{"webp":"images/004-3-front.webp","raw":null,"revision":"87f25492e54f","webpKb":81.9},"back":{"webp":"images/004-3-back.webp","raw":null,"revision":"47d41aaf4353","webpKb":85.5}},{"no":"005-1","rawNo":"05-1","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"洋葱内表皮","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"主题","scene":"成片排列的表皮细胞","front":{"webp":"images/005-1-front.webp","raw":null,"revision":"172798b0cd97","webpKb":89.3},"back":{"webp":"images/005-1-back.webp","raw":null,"revision":"7a347b457d2e","webpKb":90.7}},{"no":"005-2","rawNo":"05-2","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"细胞壁与细胞核","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"局部或对比","scene":"相邻细胞的细胞壁与染色后的细胞核","front":{"webp":"images/005-2-front.webp","raw":null,"revision":"dfe129a23e4b","webpKb":88.6},"back":{"webp":"images/005-2-back.webp","raw":null,"revision":"275f3a8524be","webpKb":92.8}},{"no":"005-3","rawNo":"05-3","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"洋葱鳞片叶","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"情境或过程","scene":"从洋葱鳞片叶内侧定位表皮","front":{"webp":"images/005-3-front.webp","raw":null,"revision":"a568ae4de8e3","webpKb":74.6},"back":{"webp":"images/005-3-back.webp","raw":null,"revision":"c77bd6f83ea1","webpKb":89.9}},{"no":"006-1","rawNo":"06-1","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"口腔上皮视野","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"主题","scene":"散开的上皮细胞视野示意","front":{"webp":"images/006-1-front.webp","raw":null,"revision":"d8c182ad1e80","webpKb":69.9},"back":{"webp":"images/006-1-back.webp","raw":null,"revision":"fc4250a52c72","webpKb":72.1}},{"no":"006-2","rawNo":"06-2","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"边界与细胞核","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"局部或对比","scene":"单个细胞的边界与细胞核","front":{"webp":"images/006-2-front.webp","raw":null,"revision":"51069b73adbb","webpKb":70.3},"back":{"webp":"images/006-2-back.webp","raw":null,"revision":"343a9636cb5c","webpKb":78.7}},{"no":"006-3","rawNo":"06-3","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"染色前后对照","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"情境或过程","scene":"同一视野染色前后对照","front":{"webp":"images/006-3-front.webp","raw":null,"revision":"64aa9743314d","webpKb":75.9},"back":{"webp":"images/006-3-back.webp","raw":null,"revision":"abf0a93930d7","webpKb":74.4}},{"no":"007-1","rawNo":"07-1","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"细胞分裂","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"主题","scene":"一个细胞分成两个的连续图","front":{"webp":"images/007-1-front.webp","raw":null,"revision":"34d5606b8e39","webpKb":65.6},"back":{"webp":"images/007-1-back.webp","raw":null,"revision":"e4f25d86cbac","webpKb":80.7}},{"no":"007-2","rawNo":"07-2","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"染色体与分裂","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"局部或对比","scene":"分裂时细胞核的变化","front":{"webp":"images/007-2-front.webp","raw":null,"revision":"987967a6b029","webpKb":77.5},"back":{"webp":"images/007-2-back.webp","raw":null,"revision":"9c753964382e","webpKb":83.9}},{"no":"007-3","rawNo":"07-3","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"细胞分化","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"情境或过程","scene":"相似细胞分化成不同形态的细胞","front":{"webp":"images/007-3-front.webp","raw":null,"revision":"b6663033e759","webpKb":66.8},"back":{"webp":"images/007-3-back.webp","raw":null,"revision":"2ca867865691","webpKb":78.2}},{"no":"008-1","rawNo":"08-1","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"番茄植株","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"主题","scene":"带果实的番茄植株","front":{"webp":"images/008-1-front.webp","raw":null,"revision":"cbf819aa2e89","webpKb":82},"back":{"webp":"images/008-1-back.webp","raw":null,"revision":"c1b243aa8d5f","webpKb":82.7}},{"no":"008-2","rawNo":"08-2","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"番茄果实剖面","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"局部或对比","scene":"果皮、果肉和维管束剖面","front":{"webp":"images/008-2-front.webp","raw":null,"revision":"c0287babbfc6","webpKb":72.3},"back":{"webp":"images/008-2-back.webp","raw":null,"revision":"2cbf29eceb07","webpKb":87.1}},{"no":"008-3","rawNo":"08-3","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"植物结构层次","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"情境或过程","scene":"从果肉细胞到组织、果实和植株","front":{"webp":"images/008-3-front.webp","raw":null,"revision":"945050b92371","webpKb":59.9},"back":{"webp":"images/008-3-back.webp","raw":null,"revision":"418e721092e6","webpKb":82.6}},{"no":"009-1","rawNo":"09-1","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"人体循环系统","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"主题","scene":"人体循环系统","front":{"webp":"images/009-1-front.webp","raw":null,"revision":"3350dfbe696b","webpKb":64.2},"back":{"webp":"images/009-1-back.webp","raw":null,"revision":"fedf3ed17edf","webpKb":77.2}},{"no":"009-2","rawNo":"09-2","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"心脏与心肌组织","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"局部或对比","scene":"心脏壁中的心肌组织","front":{"webp":"images/009-2-front.webp","raw":null,"revision":"64cc11087e3c","webpKb":70.3},"back":{"webp":"images/009-2-back.webp","raw":null,"revision":"13e1323b0e56","webpKb":90.4}},{"no":"009-3","rawNo":"09-3","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"动物结构层次","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"情境或过程","scene":"心肌细胞、组织、心脏、系统与人体","front":{"webp":"images/009-3-front.webp","raw":null,"revision":"0763367a407d","webpKb":64.9},"back":{"webp":"images/009-3-back.webp","raw":null,"revision":"a7abf2e03241","webpKb":75.4}},{"no":"010-1","rawNo":"10-1","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"草履虫","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"主题","scene":"草履虫整体结构","front":{"webp":"images/010-1-front.webp","raw":null,"revision":"c0fa6a4ae5b2","webpKb":66.4},"back":{"webp":"images/010-1-back.webp","raw":null,"revision":"309edb8c5bd6","webpKb":75.5}},{"no":"010-2","rawNo":"10-2","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"纤毛与口沟","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"局部或对比","scene":"纤毛和口沟特写","front":{"webp":"images/010-2-front.webp","raw":null,"revision":"4c76a1c00010","webpKb":76.3},"back":{"webp":"images/010-2-back.webp","raw":null,"revision":"3fafb08e1da5","webpKb":81.6}},{"no":"010-3","rawNo":"10-3","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"食物泡形成","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"情境或过程","scene":"食物进入口沟并形成食物泡","front":{"webp":"images/010-3-front.webp","raw":null,"revision":"19e6f26f0b8c","webpKb":66.6},"back":{"webp":"images/010-3-back.webp","raw":null,"revision":"6d8ba8d1b0aa","webpKb":83.8}},{"no":"010-4","rawNo":"10-4","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"伸缩泡排水","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"拓展","scene":"伸缩泡收集和排出多余水分","front":{"webp":"images/010-4-front.webp","raw":null,"revision":"0cbb6ac24d79","webpKb":69.6},"back":{"webp":"images/010-4-back.webp","raw":null,"revision":"558084740883","webpKb":86.7}},{"no":"011-1","rawNo":"11-1","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"藻类","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"主题","scene":"池塘中的丝状水绵","front":{"webp":"images/011-1-front.webp","raw":null,"revision":"a76c67ab420c","webpKb":757.5},"back":{"webp":"images/011-1-back.webp","raw":null,"revision":"1ff94d6199bd","webpKb":1063.9}},{"no":"011-2","rawNo":"11-2","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"衣藻与水绵","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"局部或对比","scene":"衣藻与水绵细胞对照","front":{"webp":"images/011-2-front.webp","raw":null,"revision":"8d3b9e02657f","webpKb":74.3},"back":{"webp":"images/011-2-back.webp","raw":null,"revision":"d74107764d69","webpKb":79.2}},{"no":"011-3","rawNo":"11-3","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"水绵细丝放大","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"情境或过程","scene":"从一团水绵放大到单条细丝","front":{"webp":"images/011-3-front.webp","raw":null,"revision":"5cf01be2eaa4","webpKb":78},"back":{"webp":"images/011-3-back.webp","raw":null,"revision":"a6632ad2454b","webpKb":84.5}},{"no":"012-1","rawNo":"12-1","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"苔藓植物","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"主题","scene":"葫芦藓植株","front":{"webp":"images/012-1-front.webp","raw":null,"revision":"8d553aee7122","webpKb":83.6},"back":{"webp":"images/012-1-back.webp","raw":null,"revision":"8c434b99e632","webpKb":82}},{"no":"012-2","rawNo":"12-2","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"孢蒴与假根","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"局部或对比","scene":"孢蒴和假根两处放大","front":{"webp":"images/012-2-front.webp","raw":null,"revision":"c188ef3d449c","webpKb":71.8},"back":{"webp":"images/012-2-back.webp","raw":null,"revision":"d0665fe2f101","webpKb":82.9}},{"no":"012-3","rawNo":"12-3","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"潮湿石面苔藓","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"情境或过程","scene":"潮湿石面上的成片苔藓","front":{"webp":"images/012-3-front.webp","raw":null,"revision":"f1c3e5ebd779","webpKb":85.3},"back":{"webp":"images/012-3-back.webp","raw":null,"revision":"7c8fa9c2103e","webpKb":90.9}},{"no":"013-1","rawNo":"13-1","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"蕨类植物","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"主题","scene":"肾蕨全株","front":{"webp":"images/013-1-front.webp","raw":null,"revision":"6599220c6763","webpKb":81.5},"back":{"webp":"images/013-1-back.webp","raw":null,"revision":"e9e823a0d3d3","webpKb":90.5}},{"no":"013-2","rawNo":"13-2","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"叶背孢子囊群","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"局部或对比","scene":"叶背孢子囊群","front":{"webp":"images/013-2-front.webp","raw":null,"revision":"525b06cfc218","webpKb":73.1},"back":{"webp":"images/013-2-back.webp","raw":null,"revision":"f4ee6a562cb1","webpKb":86}},{"no":"013-3","rawNo":"13-3","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"卷曲幼叶展开","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"情境或过程","scene":"林下卷曲的幼叶逐渐展开","front":{"webp":"images/013-3-front.webp","raw":null,"revision":"2e6f2ddef5f2","webpKb":86.5},"back":{"webp":"images/013-3-back.webp","raw":null,"revision":"a5335a0fdbec","webpKb":87.6}},{"no":"013-4","rawNo":"13-4","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"孢子囊释放孢子","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"拓展","scene":"孢子囊开裂并释放孢子","front":{"webp":"images/013-4-front.webp","raw":null,"revision":"ac52062bfb48","webpKb":84},"back":{"webp":"images/013-4-back.webp","raw":null,"revision":"05b7f67dfb01","webpKb":86}},{"no":"014-1","rawNo":"14-1","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"裸子植物","metaText":"森林秘境 · SR","question":"松树的种子长在什么地方？","kind":"主题","scene":"挂有球果的松枝","front":{"webp":"images/014-1-front.webp","raw":null,"revision":"725de294775a","webpKb":146},"back":{"webp":"images/014-1-back.webp","raw":null,"revision":"6cf6b3d399c8","webpKb":151.2}},{"no":"014-2","rawNo":"14-2","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"松球果与种鳞","metaText":"森林秘境 · N","question":"松树的种子长在什么地方？","kind":"局部或对比","scene":"松球果种鳞与种子","front":{"webp":"images/014-2-front.webp","raw":null,"revision":"9038556f12e1","webpKb":84},"back":{"webp":"images/014-2-back.webp","raw":null,"revision":"f9c5c6d895c5","webpKb":89}},{"no":"014-3","rawNo":"14-3","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"带翅种子散落","metaText":"森林秘境 · N","question":"松树的种子长在什么地方？","kind":"情境或过程","scene":"带翅种子散落","front":{"webp":"images/014-3-front.webp","raw":null,"revision":"d9d146c5b99f","webpKb":79.5},"back":{"webp":"images/014-3-back.webp","raw":null,"revision":"fb9a0f3ac0d1","webpKb":91.1}},{"no":"015-1","rawNo":"15-1","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"被子植物","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"主题","scene":"开花结果的番茄","front":{"webp":"images/015-1-front.webp","raw":null,"revision":"40436a8721a7","webpKb":77.9},"back":{"webp":"images/015-1-back.webp","raw":null,"revision":"1de13668a55b","webpKb":90.4}},{"no":"015-2","rawNo":"15-2","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"果实与种子剖面","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"局部或对比","scene":"果实与种子的剖面","front":{"webp":"images/015-2-front.webp","raw":null,"revision":"a334f5cc40eb","webpKb":64},"back":{"webp":"images/015-2-back.webp","raw":null,"revision":"f574f9aa6ea9","webpKb":73.4}},{"no":"015-3","rawNo":"15-3","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"子房发育成果实","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"情境或过程","scene":"花的子房逐渐发育成果实","front":{"webp":"images/015-3-front.webp","raw":null,"revision":"d286e8c2e1e9","webpKb":68.8},"back":{"webp":"images/015-3-back.webp","raw":null,"revision":"01278ff65c0e","webpKb":86.4}},{"no":"016-1","rawNo":"16-1","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"菜豆与玉米种子","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"主题","scene":"菜豆种子与玉米籽粒纵剖","front":{"webp":"images/016-1-front.webp","raw":null,"revision":"f7d7442cae76","webpKb":71.5},"back":{"webp":"images/016-1-back.webp","raw":null,"revision":"82aa25458dd4","webpKb":88.3}},{"no":"016-2","rawNo":"16-2","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"子叶与胚乳对比","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"局部或对比","scene":"子叶与胚乳的位置对比","front":{"webp":"images/016-2-front.webp","raw":null,"revision":"adf481198cff","webpKb":69},"back":{"webp":"images/016-2-back.webp","raw":null,"revision":"4abc52729ffe","webpKb":89.5}},{"no":"016-3","rawNo":"16-3","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"两种幼苗萌发","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"情境或过程","scene":"两种幼苗萌发时的变化","front":{"webp":"images/016-3-front.webp","raw":null,"revision":"47120d819957","webpKb":76.3},"back":{"webp":"images/016-3-back.webp","raw":null,"revision":"311d24ed5e5c","webpKb":81.7}},{"no":"017-1","rawNo":"17-1","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"水螅","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"主题","scene":"附着在水草上的水螅","front":{"webp":"images/017-1-front.webp","raw":null,"revision":"30f82dc5c4a9","webpKb":64.4},"back":{"webp":"images/017-1-back.webp","raw":null,"revision":"5a24d9aff173","webpKb":76.9}},{"no":"017-2","rawNo":"17-2","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"口与消化腔","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"局部或对比","scene":"口、触手与消化腔纵剖","front":{"webp":"images/017-2-front.webp","raw":null,"revision":"d959ca2bec55","webpKb":74.2},"back":{"webp":"images/017-2-back.webp","raw":null,"revision":"50f868e95ea6","webpKb":82.2}},{"no":"017-3","rawNo":"17-3","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"触手捕食水蚤","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"情境或过程","scene":"触手捕食水蚤","front":{"webp":"images/017-3-front.webp","raw":null,"revision":"1eea0dad698a","webpKb":68},"back":{"webp":"images/017-3-back.webp","raw":null,"revision":"4d67a75a13ca","webpKb":88.2}},{"no":"018-1","rawNo":"18-1","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"涡虫","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"主题","scene":"涡虫背面和腹面","front":{"webp":"images/018-1-front.webp","raw":null,"revision":"71da7c19ffee","webpKb":79.2},"back":{"webp":"images/018-1-back.webp","raw":null,"revision":"93bc3edbbe7c","webpKb":80.6}},{"no":"018-2","rawNo":"18-2","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"眼点与腹面的口","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"局部或对比","scene":"头部眼点与腹面的口","front":{"webp":"images/018-2-front.webp","raw":null,"revision":"3fd5fcc9ddf4","webpKb":66.7},"back":{"webp":"images/018-2-back.webp","raw":null,"revision":"5aebf7810d1b","webpKb":72.6}},{"no":"018-3","rawNo":"18-3","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"伸出咽摄食","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"情境或过程","scene":"伸出咽摄食","front":{"webp":"images/018-3-front.webp","raw":null,"revision":"6a5b47779177","webpKb":89.4},"back":{"webp":"images/018-3-back.webp","raw":null,"revision":"79038daafa38","webpKb":89.6}},{"no":"019-1","rawNo":"19-1","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"蚯蚓","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"主题","scene":"蚯蚓全身与环带","front":{"webp":"images/019-1-front.webp","raw":null,"revision":"b1e61b3a6916","webpKb":76.8},"back":{"webp":"images/019-1-back.webp","raw":null,"revision":"c24cb912a4fd","webpKb":72.7}},{"no":"019-2","rawNo":"19-2","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"体节与刚毛","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"局部或对比","scene":"体节和刚毛","front":{"webp":"images/019-2-front.webp","raw":null,"revision":"193f9b252e2f","webpKb":71.4},"back":{"webp":"images/019-2-back.webp","raw":null,"revision":"a38e5763285d","webpKb":85.2}},{"no":"019-3","rawNo":"19-3","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"蚯蚓伸缩运动","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"情境或过程","scene":"身体交替伸缩向前运动","front":{"webp":"images/019-3-front.webp","raw":null,"revision":"f7e1575bbabe","webpKb":74.7},"back":{"webp":"images/019-3-back.webp","raw":null,"revision":"d9afbd07798a","webpKb":91.3}},{"no":"020-1","rawNo":"20-1","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"蜗牛","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"主题","scene":"蜗牛侧面","front":{"webp":"images/020-1-front.webp","raw":null,"revision":"e2b66db72e89","webpKb":71.6},"back":{"webp":"images/020-1-back.webp","raw":null,"revision":"2edf658129fb","webpKb":83.9}},{"no":"020-2","rawNo":"20-2","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"壳、触角与腹足","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"局部或对比","scene":"壳、触角和腹足","front":{"webp":"images/020-2-front.webp","raw":null,"revision":"31d238d263a8","webpKb":71.6},"back":{"webp":"images/020-2-back.webp","raw":null,"revision":"6935f385a711","webpKb":88.9}},{"no":"020-3","rawNo":"20-3","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"腹足波状运动","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"情境或过程","scene":"透过玻璃观察腹足的波状运动","front":{"webp":"images/020-3-front.webp","raw":null,"revision":"3c4bba3c74fc","webpKb":74.7},"back":{"webp":"images/020-3-back.webp","raw":null,"revision":"d504ff8e8fa0","webpKb":81.7}},{"no":"021-1","rawNo":"21-1","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"蝗虫","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"主题","scene":"蝗虫侧面全身","front":{"webp":"images/021-1-front.webp","raw":null,"revision":"b3891b81762c","webpKb":66.4},"back":{"webp":"images/021-1-back.webp","raw":null,"revision":"9b84990f7b62","webpKb":86}},{"no":"021-2","rawNo":"21-2","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"头胸腹与三对足","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"局部或对比","scene":"头、胸、腹及足的着生位置","front":{"webp":"images/021-2-front.webp","raw":null,"revision":"f72f555639a0","webpKb":79.3},"back":{"webp":"images/021-2-back.webp","raw":null,"revision":"1dd6a42ff93b","webpKb":89.1}},{"no":"021-3","rawNo":"21-3","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"后足起跳","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"情境或过程","scene":"后足屈伸与起跳","front":{"webp":"images/021-3-front.webp","raw":null,"revision":"efc0c3dcccb5","webpKb":68.8},"back":{"webp":"images/021-3-back.webp","raw":null,"revision":"f9c24d91fbb3","webpKb":84.7}},{"no":"021-4","rawNo":"21-4","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"两对翅展开","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"拓展","scene":"两对翅展开时的形态","front":{"webp":"images/021-4-front.webp","raw":null,"revision":"99d512e6369d","webpKb":71.7},"back":{"webp":"images/021-4-back.webp","raw":null,"revision":"6634a300b914","webpKb":86}},{"no":"022-1","rawNo":"22-1","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"鲫鱼","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"主题","scene":"鲫鱼侧面与各鳍","front":{"webp":"images/022-1-front.webp","raw":null,"revision":"8d6678cdb49e","webpKb":70.4},"back":{"webp":"images/022-1-back.webp","raw":null,"revision":"9a4f4a08873b","webpKb":77.6}},{"no":"022-2","rawNo":"22-2","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"鳃盖与鳃丝","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"局部或对比","scene":"鳃盖下的鳃丝","front":{"webp":"images/022-2-front.webp","raw":null,"revision":"f277c28ae617","webpKb":75},"back":{"webp":"images/022-2-back.webp","raw":null,"revision":"1f7684ce4542","webpKb":87.5}},{"no":"022-3","rawNo":"22-3","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"躯干与尾部摆动","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"情境或过程","scene":"俯视躯干部与尾部左右摆动","front":{"webp":"images/022-3-front.webp","raw":null,"revision":"d2a937ffb5ca","webpKb":79.2},"back":{"webp":"images/022-3-back.webp","raw":null,"revision":"00691cf82c82","webpKb":84.1}},{"no":"023-1","rawNo":"23-1","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"青蛙","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"主题","scene":"青蛙成体","front":{"webp":"images/023-1-front.webp","raw":null,"revision":"92c2346feb71","webpKb":75.8},"back":{"webp":"images/023-1-back.webp","raw":null,"revision":"e190466ddf0f","webpKb":88.6}},{"no":"023-2","rawNo":"23-2","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"前肢与带蹼后肢","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"局部或对比","scene":"前肢与带蹼后肢","front":{"webp":"images/023-2-front.webp","raw":null,"revision":"f41282fb37c1","webpKb":71.8},"back":{"webp":"images/023-2-back.webp","raw":null,"revision":"406285f592c5","webpKb":88.1}},{"no":"023-3","rawNo":"23-3","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"青蛙变态发育","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"情境或过程","scene":"卵、蝌蚪、幼蛙到成蛙","front":{"webp":"images/023-3-front.webp","raw":null,"revision":"1a09344e9c03","webpKb":86.2},"back":{"webp":"images/023-3-back.webp","raw":null,"revision":"2d9df7efbd01","webpKb":92.6}},{"no":"024-1","rawNo":"24-1","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"鸟类","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"主题","scene":"展翅的家鸽","front":{"webp":"images/024-1-front.webp","raw":null,"revision":"6e940edb271d","webpKb":62.1},"back":{"webp":"images/024-1-back.webp","raw":null,"revision":"34448b097dac","webpKb":85.1}},{"no":"024-2","rawNo":"24-2","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"飞羽与绒羽对比","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"局部或对比","scene":"飞羽和绒羽对比","front":{"webp":"images/024-2-front.webp","raw":null,"revision":"97f6eeb5abd8","webpKb":71.9},"back":{"webp":"images/024-2-back.webp","raw":null,"revision":"1ff0b5599fe9","webpKb":82.6}},{"no":"024-3","rawNo":"24-3","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"家鸽起飞双翼","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"情境或过程","scene":"家鸽起飞时双翼的变化","front":{"webp":"images/024-3-front.webp","raw":null,"revision":"34b1f7f7650e","webpKb":75},"back":{"webp":"images/024-3-back.webp","raw":null,"revision":"da04526cd0b8","webpKb":82.1}},{"no":"025-1","rawNo":"25-1","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"哺乳动物","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"主题","scene":"家兔全身","front":{"webp":"images/025-1-front.webp","raw":null,"revision":"c70acdec33de","webpKb":72.6},"back":{"webp":"images/025-1-back.webp","raw":null,"revision":"c65ac0f12d1a","webpKb":93.2}},{"no":"025-2","rawNo":"25-2","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"门齿与臼齿","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"局部或对比","scene":"头骨上的门齿与臼齿","front":{"webp":"images/025-2-front.webp","raw":null,"revision":"80647c704c0c","webpKb":70.5},"back":{"webp":"images/025-2-back.webp","raw":null,"revision":"c77d08038991","webpKb":90.4}},{"no":"025-3","rawNo":"25-3","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"切断与磨碎食物","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"情境或过程","scene":"切断草茎和磨碎食物","front":{"webp":"images/025-3-front.webp","raw":null,"revision":"add0e4466247","webpKb":76.7},"back":{"webp":"images/025-3-back.webp","raw":null,"revision":"2e45975a09ca","webpKb":91.9}},{"no":"026-1","rawNo":"26-1","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"主题","scene":"典型杆菌结构","front":{"webp":"images/026-1-front.webp","raw":null,"revision":"10efad509c11","webpKb":68.1},"back":{"webp":"images/026-1-back.webp","raw":null,"revision":"cb9b4036964f","webpKb":87.2}},{"no":"026-2","rawNo":"26-2","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌三类形态","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"局部或对比","scene":"球形、杆形和螺旋形对照","front":{"webp":"images/026-2-front.webp","raw":null,"revision":"e94f1bdea0a2","webpKb":74.5},"back":{"webp":"images/026-2-back.webp","raw":null,"revision":"64eb77be5314","webpKb":79.3}},{"no":"026-3","rawNo":"26-3","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌分裂繁殖","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"情境或过程","scene":"一个细菌分裂成两个的示意","front":{"webp":"images/026-3-front.webp","raw":null,"revision":"b6b317898854","webpKb":77.5},"back":{"webp":"images/026-3-back.webp","raw":null,"revision":"0371a2e955b9","webpKb":85.7}},{"no":"027-1","rawNo":"27-1","batch":"后续","unit":"微生物","topic":"酵母菌","title":"酵母菌","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"主题","scene":"酵母菌群体示意","front":{"webp":"images/027-1-front.webp","raw":null,"revision":"6265e26eb964","webpKb":68.6},"back":{"webp":"images/027-1-back.webp","raw":null,"revision":"ade5116dbff0","webpKb":87.8}},{"no":"027-2","rawNo":"27-2","batch":"后续","unit":"微生物","topic":"酵母菌","title":"母细胞与芽体","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"局部或对比","scene":"母细胞与芽体连接处","front":{"webp":"images/027-2-front.webp","raw":null,"revision":"62179db50e97","webpKb":76.4},"back":{"webp":"images/027-2-back.webp","raw":null,"revision":"432cd48fe92b","webpKb":87.8}},{"no":"027-3","rawNo":"27-3","batch":"后续","unit":"微生物","topic":"酵母菌","title":"出芽生殖过程","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"情境或过程","scene":"芽体长大并与母细胞分离","front":{"webp":"images/027-3-front.webp","raw":null,"revision":"42630b6a329e","webpKb":64.8},"back":{"webp":"images/027-3-back.webp","raw":null,"revision":"b0bfda971ac8","webpKb":79.9}},{"no":"028-1","rawNo":"28-1","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"霉菌与蘑菇","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"主题","scene":"青霉和蘑菇对照","front":{"webp":"images/028-1-front.webp","raw":null,"revision":"1e99077b17e3","webpKb":81.9},"back":{"webp":"images/028-1-back.webp","raw":null,"revision":"af3f58e13e54","webpKb":91.2}},{"no":"028-2","rawNo":"28-2","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"青霉菌丝与孢子","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"局部或对比","scene":"青霉的菌丝与孢子","front":{"webp":"images/028-2-front.webp","raw":null,"revision":"7f97be650c50","webpKb":79},"back":{"webp":"images/028-2-back.webp","raw":null,"revision":"f6607ea95d23","webpKb":96.6}},{"no":"028-3","rawNo":"28-3","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"菌丝与子实体","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"情境或过程","scene":"林地剖面中菌丝和子实体的连接","front":{"webp":"images/028-3-front.webp","raw":null,"revision":"5246d3448cd0","webpKb":99.4},"back":{"webp":"images/028-3-back.webp","raw":null,"revision":"af8479ad8876","webpKb":101.1}},{"no":"029-1","rawNo":"29-1","batch":"后续","unit":"微生物","topic":"病毒","title":"病毒","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"主题","scene":"烟草花叶病毒外形","front":{"webp":"images/029-1-front.webp","raw":null,"revision":"51544fdeb4e8","webpKb":73.6},"back":{"webp":"images/029-1-back.webp","raw":null,"revision":"62fc86be60bb","webpKb":90.3}},{"no":"029-2","rawNo":"29-2","batch":"后续","unit":"微生物","topic":"病毒","title":"外壳与遗传物质","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"局部或对比","scene":"外壳与内部遗传物质示意","front":{"webp":"images/029-2-front.webp","raw":null,"revision":"980fcefaed03","webpKb":87.9},"back":{"webp":"images/029-2-back.webp","raw":null,"revision":"7d70dab56a99","webpKb":85.3}},{"no":"029-3","rawNo":"29-3","batch":"后续","unit":"微生物","topic":"病毒","title":"微观尺度","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"情境或过程","scene":"叶片、叶肉细胞与病毒的尺度对比","front":{"webp":"images/029-3-front.webp","raw":null,"revision":"de6d6ebec0db","webpKb":79.4},"back":{"webp":"images/029-3-back.webp","raw":null,"revision":"45e8c9839f12","webpKb":90.3}},{"no":"030-1","rawNo":"30-1","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"生物分类","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"主题","scene":"家猫从动物界到种的七级分类","front":{"webp":"images/030-1-front.webp","raw":null,"revision":"29e4eb89b2bc","webpKb":911.9},"back":{"webp":"images/030-1-back.webp","raw":null,"revision":"b30d8b195cf2","webpKb":933.3}},{"no":"030-2","rawNo":"30-2","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"科属种对照","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"局部或对比","scene":"家猫与虎的科、属、种对照","front":{"webp":"images/030-2-front.webp","raw":null,"revision":"0d3903c7742f","webpKb":87.4},"back":{"webp":"images/030-2-back.webp","raw":null,"revision":"a12df5540808","webpKb":89.7}},{"no":"030-3","rawNo":"30-3","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"分类树","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"情境或过程","scene":"把家猫、虎和家犬放进同一棵分类树","front":{"webp":"images/030-3-front.webp","raw":null,"revision":"48beba071b71","webpKb":85.4},"back":{"webp":"images/030-3-back.webp","raw":null,"revision":"3cb4a72751e5","webpKb":88.6}}]}</script>
 <script>
-const CARDS = [{"no":"001-1","rawNo":"01-1","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"显微镜","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"主题","scene":"光学显微镜全貌","front":{"webp":"images/001-1-front.webp","raw":null,"srcKb":null,"webpKb":84.5},"back":{"webp":"images/001-1-back.webp","raw":null,"srcKb":null,"webpKb":98.2}},{"no":"001-2","rawNo":"01-2","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"目镜与物镜","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"局部或对比","scene":"目镜与物镜特写","front":{"webp":"images/001-2-front.webp","raw":null,"srcKb":null,"webpKb":73.1},"back":{"webp":"images/001-2-back.webp","raw":null,"srcKb":null,"webpKb":67.3}},{"no":"001-3","rawNo":"01-3","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"低倍与高倍视野","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"情境或过程","scene":"同一标本的低倍与高倍视野","front":{"webp":"images/001-3-front.webp","raw":null,"srcKb":null,"webpKb":102.6},"back":{"webp":"images/001-3-back.webp","raw":null,"srcKb":null,"webpKb":114.6}},{"no":"001-4","rawNo":"01-4","batch":"首批","unit":"生物和细胞","topic":"显微镜","title":"显微镜倒像","metaText":"微观世界 · N","question":"换成高倍物镜后，视野里的细胞有什么变化？","kind":"拓展","scene":"载玻片上的字母与镜中倒像","front":{"webp":"images/001-4-front.webp","raw":null,"srcKb":null,"webpKb":91.2},"back":{"webp":"images/001-4-back.webp","raw":null,"srcKb":null,"webpKb":75.6}},{"no":"002-1","rawNo":"02-1","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"植物细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"主题","scene":"成熟绿色叶肉细胞剖面","front":{"webp":"images/002-1-front.webp","raw":null,"srcKb":null,"webpKb":78.1},"back":{"webp":"images/002-1-back.webp","raw":null,"srcKb":null,"webpKb":84.6}},{"no":"002-2","rawNo":"02-2","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"细胞壁与细胞膜","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"局部或对比","scene":"细胞壁与紧贴其内侧的细胞膜","front":{"webp":"images/002-2-front.webp","raw":null,"srcKb":null,"webpKb":79.8},"back":{"webp":"images/002-2-back.webp","raw":null,"srcKb":null,"webpKb":86.3}},{"no":"002-3","rawNo":"02-3","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"叶片里的细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"情境或过程","scene":"从整片叶放大到一群叶肉细胞","front":{"webp":"images/002-3-front.webp","raw":null,"srcKb":null,"webpKb":90.3},"back":{"webp":"images/002-3-back.webp","raw":null,"srcKb":null,"webpKb":97.8}},{"no":"002-4","rawNo":"02-4","batch":"首批","unit":"生物和细胞","topic":"植物细胞","title":"叶肉与根毛细胞","metaText":"微观世界 · N","question":"大液泡占了中央，细胞核通常在哪里？","kind":"拓展","scene":"叶肉细胞与根毛细胞对照","front":{"webp":"images/002-4-front.webp","raw":null,"srcKb":null,"webpKb":82.6},"back":{"webp":"images/002-4-back.webp","raw":null,"srcKb":null,"webpKb":85.1}},{"no":"003-1","rawNo":"03-1","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"动物细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"主题","scene":"口腔上皮细胞结构","front":{"webp":"images/003-1-front.webp","raw":null,"srcKb":null,"webpKb":74.2},"back":{"webp":"images/003-1-back.webp","raw":null,"srcKb":null,"webpKb":80.3}},{"no":"003-2","rawNo":"03-2","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"动物细胞结构","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"局部或对比","scene":"细胞膜、细胞质与细胞核的位置","front":{"webp":"images/003-2-front.webp","raw":null,"srcKb":null,"webpKb":81.1},"back":{"webp":"images/003-2-back.webp","raw":null,"srcKb":null,"webpKb":81.7}},{"no":"003-3","rawNo":"03-3","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"口腔上皮细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"情境或过程","scene":"口腔内壁上排列的细胞","front":{"webp":"images/003-3-front.webp","raw":null,"srcKb":null,"webpKb":71.5},"back":{"webp":"images/003-3-back.webp","raw":null,"srcKb":null,"webpKb":78.4}},{"no":"003-4","rawNo":"03-4","batch":"首批","unit":"生物和细胞","topic":"动物细胞","title":"神经与肌细胞","metaText":"微观世界 · N","question":"哪一层把细胞内外分开？","kind":"拓展","scene":"神经细胞与肌细胞的外形","front":{"webp":"images/003-4-front.webp","raw":null,"srcKb":null,"webpKb":73.3},"back":{"webp":"images/003-4-back.webp","raw":null,"srcKb":null,"webpKb":82.8}},{"no":"004-1","rawNo":"04-1","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"动植物细胞对比","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"主题","scene":"叶肉与口腔上皮细胞并列","front":{"webp":"images/004-1-front.webp","raw":null,"srcKb":null,"webpKb":77.7},"back":{"webp":"images/004-1-back.webp","raw":null,"srcKb":null,"webpKb":92.3}},{"no":"004-2","rawNo":"04-2","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"细胞边界对比","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"局部或对比","scene":"两种细胞的边界放大","front":{"webp":"images/004-2-front.webp","raw":null,"srcKb":null,"webpKb":78.5},"back":{"webp":"images/004-2-back.webp","raw":null,"srcKb":null,"webpKb":91.6}},{"no":"004-3","rawNo":"04-3","batch":"后续","unit":"生物和细胞","topic":"动植物细胞对比","title":"定位两种细胞","metaText":"微观世界 · N","question":"不看颜色，你能凭什么区分图中的两个细胞？","kind":"情境或过程","scene":"从叶片与口腔内壁定位两种细胞","front":{"webp":"images/004-3-front.webp","raw":null,"srcKb":null,"webpKb":81.9},"back":{"webp":"images/004-3-back.webp","raw":null,"srcKb":null,"webpKb":85.5}},{"no":"005-1","rawNo":"05-1","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"洋葱内表皮","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"主题","scene":"成片排列的表皮细胞","front":{"webp":"images/005-1-front.webp","raw":null,"srcKb":null,"webpKb":89.3},"back":{"webp":"images/005-1-back.webp","raw":null,"srcKb":null,"webpKb":90.7}},{"no":"005-2","rawNo":"05-2","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"细胞壁与细胞核","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"局部或对比","scene":"相邻细胞的细胞壁与染色后的细胞核","front":{"webp":"images/005-2-front.webp","raw":null,"srcKb":null,"webpKb":88.6},"back":{"webp":"images/005-2-back.webp","raw":null,"srcKb":null,"webpKb":92.8}},{"no":"005-3","rawNo":"05-3","batch":"后续","unit":"生物和细胞","topic":"洋葱鳞片叶内表皮","title":"洋葱鳞片叶","metaText":"微观世界 · N","question":"没看到叶绿体，还能凭什么判断它是植物细胞？","kind":"情境或过程","scene":"从洋葱鳞片叶内侧定位表皮","front":{"webp":"images/005-3-front.webp","raw":null,"srcKb":null,"webpKb":74.6},"back":{"webp":"images/005-3-back.webp","raw":null,"srcKb":null,"webpKb":89.9}},{"no":"006-1","rawNo":"06-1","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"口腔上皮视野","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"主题","scene":"散开的上皮细胞视野示意","front":{"webp":"images/006-1-front.webp","raw":null,"srcKb":null,"webpKb":69.9},"back":{"webp":"images/006-1-back.webp","raw":null,"srcKb":null,"webpKb":72.1}},{"no":"006-2","rawNo":"06-2","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"边界与细胞核","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"局部或对比","scene":"单个细胞的边界与细胞核","front":{"webp":"images/006-2-front.webp","raw":null,"srcKb":null,"webpKb":70.3},"back":{"webp":"images/006-2-back.webp","raw":null,"srcKb":null,"webpKb":78.7}},{"no":"006-3","rawNo":"06-3","batch":"后续","unit":"生物和细胞","topic":"人口腔上皮细胞","title":"染色前后对照","metaText":"微观世界 · N","question":"染色后，细胞里哪一部分颜色更深？","kind":"情境或过程","scene":"同一视野染色前后对照","front":{"webp":"images/006-3-front.webp","raw":null,"srcKb":null,"webpKb":75.9},"back":{"webp":"images/006-3-back.webp","raw":null,"srcKb":null,"webpKb":74.4}},{"no":"007-1","rawNo":"07-1","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"细胞分裂","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"主题","scene":"一个细胞分成两个的连续图","front":{"webp":"images/007-1-front.webp","raw":null,"srcKb":null,"webpKb":65.6},"back":{"webp":"images/007-1-back.webp","raw":null,"srcKb":null,"webpKb":80.7}},{"no":"007-2","rawNo":"07-2","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"染色体与分裂","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"局部或对比","scene":"分裂时细胞核的变化","front":{"webp":"images/007-2-front.webp","raw":null,"srcKb":null,"webpKb":77.5},"back":{"webp":"images/007-2-back.webp","raw":null,"srcKb":null,"webpKb":83.9}},{"no":"007-3","rawNo":"07-3","batch":"后续","unit":"生物和细胞","topic":"细胞分裂与分化","title":"细胞分化","metaText":"微观世界 · N","question":"哪些变化让细胞数目增加，哪些让细胞各有分工？","kind":"情境或过程","scene":"相似细胞分化成不同形态的细胞","front":{"webp":"images/007-3-front.webp","raw":null,"srcKb":null,"webpKb":66.8},"back":{"webp":"images/007-3-back.webp","raw":null,"srcKb":null,"webpKb":78.2}},{"no":"008-1","rawNo":"08-1","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"番茄植株","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"主题","scene":"带果实的番茄植株","front":{"webp":"images/008-1-front.webp","raw":null,"srcKb":null,"webpKb":82},"back":{"webp":"images/008-1-back.webp","raw":null,"srcKb":null,"webpKb":82.7}},{"no":"008-2","rawNo":"08-2","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"番茄果实剖面","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"局部或对比","scene":"果皮、果肉和维管束剖面","front":{"webp":"images/008-2-front.webp","raw":null,"srcKb":null,"webpKb":72.3},"back":{"webp":"images/008-2-back.webp","raw":null,"srcKb":null,"webpKb":87.1}},{"no":"008-3","rawNo":"08-3","batch":"后续","unit":"生物和细胞","topic":"植物体结构层次","title":"植物结构层次","metaText":"森林秘境 · N","question":"番茄果实为什么属于器官？","kind":"情境或过程","scene":"从果肉细胞到组织、果实和植株","front":{"webp":"images/008-3-front.webp","raw":null,"srcKb":null,"webpKb":59.9},"back":{"webp":"images/008-3-back.webp","raw":null,"srcKb":null,"webpKb":82.6}},{"no":"009-1","rawNo":"09-1","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"人体循环系统","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"主题","scene":"人体循环系统","front":{"webp":"images/009-1-front.webp","raw":null,"srcKb":null,"webpKb":64.2},"back":{"webp":"images/009-1-back.webp","raw":null,"srcKb":null,"webpKb":77.2}},{"no":"009-2","rawNo":"09-2","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"心脏与心肌组织","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"局部或对比","scene":"心脏壁中的心肌组织","front":{"webp":"images/009-2-front.webp","raw":null,"srcKb":null,"webpKb":70.3},"back":{"webp":"images/009-2-back.webp","raw":null,"srcKb":null,"webpKb":90.4}},{"no":"009-3","rawNo":"09-3","batch":"后续","unit":"生物和细胞","topic":"动物体结构层次","title":"动物结构层次","metaText":"动物王国 · N","question":"从心肌细胞到人体，中间经过哪些层次？","kind":"情境或过程","scene":"心肌细胞、组织、心脏、系统与人体","front":{"webp":"images/009-3-front.webp","raw":null,"srcKb":null,"webpKb":64.9},"back":{"webp":"images/009-3-back.webp","raw":null,"srcKb":null,"webpKb":75.4}},{"no":"010-1","rawNo":"10-1","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"草履虫","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"主题","scene":"草履虫整体结构","front":{"webp":"images/010-1-front.webp","raw":null,"srcKb":null,"webpKb":66.4},"back":{"webp":"images/010-1-back.webp","raw":null,"srcKb":null,"webpKb":75.5}},{"no":"010-2","rawNo":"10-2","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"纤毛与口沟","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"局部或对比","scene":"纤毛和口沟特写","front":{"webp":"images/010-2-front.webp","raw":null,"srcKb":null,"webpKb":76.3},"back":{"webp":"images/010-2-back.webp","raw":null,"srcKb":null,"webpKb":81.6}},{"no":"010-3","rawNo":"10-3","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"食物泡形成","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"情境或过程","scene":"食物进入口沟并形成食物泡","front":{"webp":"images/010-3-front.webp","raw":null,"srcKb":null,"webpKb":66.6},"back":{"webp":"images/010-3-back.webp","raw":null,"srcKb":null,"webpKb":83.8}},{"no":"010-4","rawNo":"10-4","batch":"首批","unit":"生物和细胞","topic":"草履虫","title":"伸缩泡排水","metaText":"微观世界 · N","question":"食物颗粒怎样进入草履虫体内？","kind":"拓展","scene":"伸缩泡收集和排出多余水分","front":{"webp":"images/010-4-front.webp","raw":null,"srcKb":null,"webpKb":69.6},"back":{"webp":"images/010-4-back.webp","raw":null,"srcKb":null,"webpKb":86.7}},{"no":"011-1","rawNo":"11-1","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"藻类","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"主题","scene":"池塘中的丝状水绵","front":{"webp":"images/011-1-front.webp","raw":null,"srcKb":null,"webpKb":757.5},"back":{"webp":"images/011-1-back.webp","raw":null,"srcKb":null,"webpKb":1063.9}},{"no":"011-2","rawNo":"11-2","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"衣藻与水绵","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"局部或对比","scene":"衣藻与水绵细胞对照","front":{"webp":"images/011-2-front.webp","raw":null,"srcKb":null,"webpKb":74.3},"back":{"webp":"images/011-2-back.webp","raw":null,"srcKb":null,"webpKb":79.2}},{"no":"011-3","rawNo":"11-3","batch":"后续","unit":"植物的多样性","topic":"藻类","title":"水绵细丝放大","metaText":"森林秘境 · N","question":"衣藻与水绵的身体由多少个细胞组成？","kind":"情境或过程","scene":"从一团水绵放大到单条细丝","front":{"webp":"images/011-3-front.webp","raw":null,"srcKb":null,"webpKb":78},"back":{"webp":"images/011-3-back.webp","raw":null,"srcKb":null,"webpKb":84.5}},{"no":"012-1","rawNo":"12-1","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"苔藓植物","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"主题","scene":"葫芦藓植株","front":{"webp":"images/012-1-front.webp","raw":null,"srcKb":null,"webpKb":83.6},"back":{"webp":"images/012-1-back.webp","raw":null,"srcKb":null,"webpKb":82}},{"no":"012-2","rawNo":"12-2","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"孢蒴与假根","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"局部或对比","scene":"孢蒴和假根两处放大","front":{"webp":"images/012-2-front.webp","raw":null,"srcKb":null,"webpKb":71.8},"back":{"webp":"images/012-2-back.webp","raw":null,"srcKb":null,"webpKb":82.9}},{"no":"012-3","rawNo":"12-3","batch":"后续","unit":"植物的多样性","topic":"苔藓植物","title":"潮湿石面苔藓","metaText":"森林秘境 · N","question":"葫芦藓的孢子长在哪里？","kind":"情境或过程","scene":"潮湿石面上的成片苔藓","front":{"webp":"images/012-3-front.webp","raw":null,"srcKb":null,"webpKb":85.3},"back":{"webp":"images/012-3-back.webp","raw":null,"srcKb":null,"webpKb":90.9}},{"no":"013-1","rawNo":"13-1","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"蕨类植物","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"主题","scene":"肾蕨全株","front":{"webp":"images/013-1-front.webp","raw":null,"srcKb":null,"webpKb":81.5},"back":{"webp":"images/013-1-back.webp","raw":null,"srcKb":null,"webpKb":90.5}},{"no":"013-2","rawNo":"13-2","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"叶背孢子囊群","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"局部或对比","scene":"叶背孢子囊群","front":{"webp":"images/013-2-front.webp","raw":null,"srcKb":null,"webpKb":73.1},"back":{"webp":"images/013-2-back.webp","raw":null,"srcKb":null,"webpKb":86}},{"no":"013-3","rawNo":"13-3","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"卷曲幼叶展开","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"情境或过程","scene":"林下卷曲的幼叶逐渐展开","front":{"webp":"images/013-3-front.webp","raw":null,"srcKb":null,"webpKb":86.5},"back":{"webp":"images/013-3-back.webp","raw":null,"srcKb":null,"webpKb":87.6}},{"no":"013-4","rawNo":"13-4","batch":"首批","unit":"植物的多样性","topic":"蕨类植物","title":"孢子囊释放孢子","metaText":"森林秘境 · N","question":"叶背规律排列的褐色小点是什么？","kind":"拓展","scene":"孢子囊开裂并释放孢子","front":{"webp":"images/013-4-front.webp","raw":null,"srcKb":null,"webpKb":84},"back":{"webp":"images/013-4-back.webp","raw":null,"srcKb":null,"webpKb":86}},{"no":"014-1","rawNo":"14-1","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"裸子植物","metaText":"森林秘境 · SR","question":"松树的种子长在什么地方？","kind":"主题","scene":"挂有球果的松枝","front":{"webp":"images/014-1-front.webp","raw":null,"srcKb":null,"webpKb":146},"back":{"webp":"images/014-1-back.webp","raw":null,"srcKb":null,"webpKb":151.2}},{"no":"014-2","rawNo":"14-2","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"松球果与种鳞","metaText":"森林秘境 · N","question":"松树的种子长在什么地方？","kind":"局部或对比","scene":"松球果种鳞与种子","front":{"webp":"images/014-2-front.webp","raw":null,"srcKb":null,"webpKb":84},"back":{"webp":"images/014-2-back.webp","raw":null,"srcKb":null,"webpKb":89}},{"no":"014-3","rawNo":"14-3","batch":"后续","unit":"植物的多样性","topic":"裸子植物","title":"带翅种子散落","metaText":"森林秘境 · N","question":"松树的种子长在什么地方？","kind":"情境或过程","scene":"带翅种子散落","front":{"webp":"images/014-3-front.webp","raw":null,"srcKb":null,"webpKb":79.5},"back":{"webp":"images/014-3-back.webp","raw":null,"srcKb":null,"webpKb":91.1}},{"no":"015-1","rawNo":"15-1","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"被子植物","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"主题","scene":"开花结果的番茄","front":{"webp":"images/015-1-front.webp","raw":null,"srcKb":null,"webpKb":77.9},"back":{"webp":"images/015-1-back.webp","raw":null,"srcKb":null,"webpKb":90.4}},{"no":"015-2","rawNo":"15-2","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"果实与种子剖面","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"局部或对比","scene":"果实与种子的剖面","front":{"webp":"images/015-2-front.webp","raw":null,"srcKb":null,"webpKb":64},"back":{"webp":"images/015-2-back.webp","raw":null,"srcKb":null,"webpKb":73.4}},{"no":"015-3","rawNo":"15-3","batch":"后续","unit":"植物的多样性","topic":"被子植物","title":"子房发育成果实","metaText":"森林秘境 · N","question":"番茄的种子外面包着什么？","kind":"情境或过程","scene":"花的子房逐渐发育成果实","front":{"webp":"images/015-3-front.webp","raw":null,"srcKb":null,"webpKb":68.8},"back":{"webp":"images/015-3-back.webp","raw":null,"srcKb":null,"webpKb":86.4}},{"no":"016-1","rawNo":"16-1","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"菜豆与玉米种子","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"主题","scene":"菜豆种子与玉米籽粒纵剖","front":{"webp":"images/016-1-front.webp","raw":null,"srcKb":null,"webpKb":71.5},"back":{"webp":"images/016-1-back.webp","raw":null,"srcKb":null,"webpKb":88.3}},{"no":"016-2","rawNo":"16-2","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"子叶与胚乳对比","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"局部或对比","scene":"子叶与胚乳的位置对比","front":{"webp":"images/016-2-front.webp","raw":null,"srcKb":null,"webpKb":69},"back":{"webp":"images/016-2-back.webp","raw":null,"srcKb":null,"webpKb":89.5}},{"no":"016-3","rawNo":"16-3","batch":"后续","unit":"植物的多样性","topic":"菜豆与玉米种子剖面对比","title":"两种幼苗萌发","metaText":"森林秘境 · N","question":"两者主要把营养物质储存在哪里？","kind":"情境或过程","scene":"两种幼苗萌发时的变化","front":{"webp":"images/016-3-front.webp","raw":null,"srcKb":null,"webpKb":76.3},"back":{"webp":"images/016-3-back.webp","raw":null,"srcKb":null,"webpKb":81.7}},{"no":"017-1","rawNo":"17-1","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"水螅","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"主题","scene":"附着在水草上的水螅","front":{"webp":"images/017-1-front.webp","raw":null,"srcKb":null,"webpKb":64.4},"back":{"webp":"images/017-1-back.webp","raw":null,"srcKb":null,"webpKb":76.9}},{"no":"017-2","rawNo":"17-2","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"口与消化腔","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"局部或对比","scene":"口、触手与消化腔纵剖","front":{"webp":"images/017-2-front.webp","raw":null,"srcKb":null,"webpKb":74.2},"back":{"webp":"images/017-2-back.webp","raw":null,"srcKb":null,"webpKb":82.2}},{"no":"017-3","rawNo":"17-3","batch":"后续","unit":"动物的多样性","topic":"水螅","title":"触手捕食水蚤","metaText":"动物王国 · N","question":"触手围在什么结构周围？","kind":"情境或过程","scene":"触手捕食水蚤","front":{"webp":"images/017-3-front.webp","raw":null,"srcKb":null,"webpKb":68},"back":{"webp":"images/017-3-back.webp","raw":null,"srcKb":null,"webpKb":88.2}},{"no":"018-1","rawNo":"18-1","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"涡虫","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"主题","scene":"涡虫背面和腹面","front":{"webp":"images/018-1-front.webp","raw":null,"srcKb":null,"webpKb":79.2},"back":{"webp":"images/018-1-back.webp","raw":null,"srcKb":null,"webpKb":80.6}},{"no":"018-2","rawNo":"18-2","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"眼点与腹面的口","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"局部或对比","scene":"头部眼点与腹面的口","front":{"webp":"images/018-2-front.webp","raw":null,"srcKb":null,"webpKb":66.7},"back":{"webp":"images/018-2-back.webp","raw":null,"srcKb":null,"webpKb":72.6}},{"no":"018-3","rawNo":"18-3","batch":"后续","unit":"动物的多样性","topic":"涡虫","title":"伸出咽摄食","metaText":"动物王国 · N","question":"涡虫的眼点和口分别在哪里？","kind":"情境或过程","scene":"伸出咽摄食","front":{"webp":"images/018-3-front.webp","raw":null,"srcKb":null,"webpKb":89.4},"back":{"webp":"images/018-3-back.webp","raw":null,"srcKb":null,"webpKb":89.6}},{"no":"019-1","rawNo":"19-1","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"蚯蚓","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"主题","scene":"蚯蚓全身与环带","front":{"webp":"images/019-1-front.webp","raw":null,"srcKb":null,"webpKb":76.8},"back":{"webp":"images/019-1-back.webp","raw":null,"srcKb":null,"webpKb":72.7}},{"no":"019-2","rawNo":"19-2","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"体节与刚毛","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"局部或对比","scene":"体节和刚毛","front":{"webp":"images/019-2-front.webp","raw":null,"srcKb":null,"webpKb":71.4},"back":{"webp":"images/019-2-back.webp","raw":null,"srcKb":null,"webpKb":85.2}},{"no":"019-3","rawNo":"19-3","batch":"后续","unit":"动物的多样性","topic":"蚯蚓","title":"蚯蚓伸缩运动","metaText":"动物王国 · N","question":"从环带的位置怎样判断哪端是前端？","kind":"情境或过程","scene":"身体交替伸缩向前运动","front":{"webp":"images/019-3-front.webp","raw":null,"srcKb":null,"webpKb":74.7},"back":{"webp":"images/019-3-back.webp","raw":null,"srcKb":null,"webpKb":91.3}},{"no":"020-1","rawNo":"20-1","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"蜗牛","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"主题","scene":"蜗牛侧面","front":{"webp":"images/020-1-front.webp","raw":null,"srcKb":null,"webpKb":71.6},"back":{"webp":"images/020-1-back.webp","raw":null,"srcKb":null,"webpKb":83.9}},{"no":"020-2","rawNo":"20-2","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"壳、触角与腹足","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"局部或对比","scene":"壳、触角和腹足","front":{"webp":"images/020-2-front.webp","raw":null,"srcKb":null,"webpKb":71.6},"back":{"webp":"images/020-2-back.webp","raw":null,"srcKb":null,"webpKb":88.9}},{"no":"020-3","rawNo":"20-3","batch":"后续","unit":"动物的多样性","topic":"蜗牛","title":"腹足波状运动","metaText":"动物王国 · N","question":"蜗牛靠身体的哪一部分移动？","kind":"情境或过程","scene":"透过玻璃观察腹足的波状运动","front":{"webp":"images/020-3-front.webp","raw":null,"srcKb":null,"webpKb":74.7},"back":{"webp":"images/020-3-back.webp","raw":null,"srcKb":null,"webpKb":81.7}},{"no":"021-1","rawNo":"21-1","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"蝗虫","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"主题","scene":"蝗虫侧面全身","front":{"webp":"images/021-1-front.webp","raw":null,"srcKb":null,"webpKb":66.4},"back":{"webp":"images/021-1-back.webp","raw":null,"srcKb":null,"webpKb":86}},{"no":"021-2","rawNo":"21-2","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"头胸腹与三对足","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"局部或对比","scene":"头、胸、腹及足的着生位置","front":{"webp":"images/021-2-front.webp","raw":null,"srcKb":null,"webpKb":79.3},"back":{"webp":"images/021-2-back.webp","raw":null,"srcKb":null,"webpKb":89.1}},{"no":"021-3","rawNo":"21-3","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"后足起跳","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"情境或过程","scene":"后足屈伸与起跳","front":{"webp":"images/021-3-front.webp","raw":null,"srcKb":null,"webpKb":68.8},"back":{"webp":"images/021-3-back.webp","raw":null,"srcKb":null,"webpKb":84.7}},{"no":"021-4","rawNo":"21-4","batch":"首批","unit":"动物的多样性","topic":"蝗虫","title":"两对翅展开","metaText":"动物王国 · N","question":"三对足分别连在哪个身体区域？","kind":"拓展","scene":"两对翅展开时的形态","front":{"webp":"images/021-4-front.webp","raw":null,"srcKb":null,"webpKb":71.7},"back":{"webp":"images/021-4-back.webp","raw":null,"srcKb":null,"webpKb":86}},{"no":"022-1","rawNo":"22-1","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"鲫鱼","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"主题","scene":"鲫鱼侧面与各鳍","front":{"webp":"images/022-1-front.webp","raw":null,"srcKb":null,"webpKb":70.4},"back":{"webp":"images/022-1-back.webp","raw":null,"srcKb":null,"webpKb":77.6}},{"no":"022-2","rawNo":"22-2","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"鳃盖与鳃丝","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"局部或对比","scene":"鳃盖下的鳃丝","front":{"webp":"images/022-2-front.webp","raw":null,"srcKb":null,"webpKb":75},"back":{"webp":"images/022-2-back.webp","raw":null,"srcKb":null,"webpKb":87.5}},{"no":"022-3","rawNo":"22-3","batch":"后续","unit":"动物的多样性","topic":"鲫鱼","title":"躯干与尾部摆动","metaText":"动物王国 · N","question":"鱼在水里前进时，身体的哪些部位在摆动？","kind":"情境或过程","scene":"俯视躯干部与尾部左右摆动","front":{"webp":"images/022-3-front.webp","raw":null,"srcKb":null,"webpKb":79.2},"back":{"webp":"images/022-3-back.webp","raw":null,"srcKb":null,"webpKb":84.1}},{"no":"023-1","rawNo":"23-1","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"青蛙","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"主题","scene":"青蛙成体","front":{"webp":"images/023-1-front.webp","raw":null,"srcKb":null,"webpKb":75.8},"back":{"webp":"images/023-1-back.webp","raw":null,"srcKb":null,"webpKb":88.6}},{"no":"023-2","rawNo":"23-2","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"前肢与带蹼后肢","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"局部或对比","scene":"前肢与带蹼后肢","front":{"webp":"images/023-2-front.webp","raw":null,"srcKb":null,"webpKb":71.8},"back":{"webp":"images/023-2-back.webp","raw":null,"srcKb":null,"webpKb":88.1}},{"no":"023-3","rawNo":"23-3","batch":"后续","unit":"动物的多样性","topic":"青蛙","title":"青蛙变态发育","metaText":"动物王国 · N","question":"蝌蚪长成青蛙时，尾和四肢如何变化？","kind":"情境或过程","scene":"卵、蝌蚪、幼蛙到成蛙","front":{"webp":"images/023-3-front.webp","raw":null,"srcKb":null,"webpKb":86.2},"back":{"webp":"images/023-3-back.webp","raw":null,"srcKb":null,"webpKb":92.6}},{"no":"024-1","rawNo":"24-1","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"鸟类","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"主题","scene":"展翅的家鸽","front":{"webp":"images/024-1-front.webp","raw":null,"srcKb":null,"webpKb":62.1},"back":{"webp":"images/024-1-back.webp","raw":null,"srcKb":null,"webpKb":85.1}},{"no":"024-2","rawNo":"24-2","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"飞羽与绒羽对比","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"局部或对比","scene":"飞羽和绒羽对比","front":{"webp":"images/024-2-front.webp","raw":null,"srcKb":null,"webpKb":71.9},"back":{"webp":"images/024-2-back.webp","raw":null,"srcKb":null,"webpKb":82.6}},{"no":"024-3","rawNo":"24-3","batch":"后续","unit":"动物的多样性","topic":"鸟类","title":"家鸽起飞双翼","metaText":"动物王国 · N","question":"鸟翼上哪一类羽毛构成主要的飞行表面？","kind":"情境或过程","scene":"家鸽起飞时双翼的变化","front":{"webp":"images/024-3-front.webp","raw":null,"srcKb":null,"webpKb":75},"back":{"webp":"images/024-3-back.webp","raw":null,"srcKb":null,"webpKb":82.1}},{"no":"025-1","rawNo":"25-1","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"哺乳动物","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"主题","scene":"家兔全身","front":{"webp":"images/025-1-front.webp","raw":null,"srcKb":null,"webpKb":72.6},"back":{"webp":"images/025-1-back.webp","raw":null,"srcKb":null,"webpKb":93.2}},{"no":"025-2","rawNo":"25-2","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"门齿与臼齿","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"局部或对比","scene":"头骨上的门齿与臼齿","front":{"webp":"images/025-2-front.webp","raw":null,"srcKb":null,"webpKb":70.5},"back":{"webp":"images/025-2-back.webp","raw":null,"srcKb":null,"webpKb":90.4}},{"no":"025-3","rawNo":"25-3","batch":"后续","unit":"动物的多样性","topic":"哺乳动物","title":"切断与磨碎食物","metaText":"动物王国 · N","question":"家兔的门齿和臼齿各有什么用？","kind":"情境或过程","scene":"切断草茎和磨碎食物","front":{"webp":"images/025-3-front.webp","raw":null,"srcKb":null,"webpKb":76.7},"back":{"webp":"images/025-3-back.webp","raw":null,"srcKb":null,"webpKb":91.9}},{"no":"026-1","rawNo":"26-1","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"主题","scene":"典型杆菌结构","front":{"webp":"images/026-1-front.webp","raw":null,"srcKb":null,"webpKb":68.1},"back":{"webp":"images/026-1-back.webp","raw":null,"srcKb":null,"webpKb":87.2}},{"no":"026-2","rawNo":"26-2","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌三类形态","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"局部或对比","scene":"球形、杆形和螺旋形对照","front":{"webp":"images/026-2-front.webp","raw":null,"srcKb":null,"webpKb":74.5},"back":{"webp":"images/026-2-back.webp","raw":null,"srcKb":null,"webpKb":79.3}},{"no":"026-3","rawNo":"26-3","batch":"后续","unit":"微生物","topic":"细菌","title":"细菌分裂繁殖","metaText":"微观世界 · N","question":"从外形能区分哪三类常见细菌？","kind":"情境或过程","scene":"一个细菌分裂成两个的示意","front":{"webp":"images/026-3-front.webp","raw":null,"srcKb":null,"webpKb":77.5},"back":{"webp":"images/026-3-back.webp","raw":null,"srcKb":null,"webpKb":85.7}},{"no":"027-1","rawNo":"27-1","batch":"后续","unit":"微生物","topic":"酵母菌","title":"酵母菌","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"主题","scene":"酵母菌群体示意","front":{"webp":"images/027-1-front.webp","raw":null,"srcKb":null,"webpKb":68.6},"back":{"webp":"images/027-1-back.webp","raw":null,"srcKb":null,"webpKb":87.8}},{"no":"027-2","rawNo":"27-2","batch":"后续","unit":"微生物","topic":"酵母菌","title":"母细胞与芽体","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"局部或对比","scene":"母细胞与芽体连接处","front":{"webp":"images/027-2-front.webp","raw":null,"srcKb":null,"webpKb":76.4},"back":{"webp":"images/027-2-back.webp","raw":null,"srcKb":null,"webpKb":87.8}},{"no":"027-3","rawNo":"27-3","batch":"后续","unit":"微生物","topic":"酵母菌","title":"出芽生殖过程","metaText":"微观世界 · N","question":"新长出的芽体与母细胞有什么关系？","kind":"情境或过程","scene":"芽体长大并与母细胞分离","front":{"webp":"images/027-3-front.webp","raw":null,"srcKb":null,"webpKb":64.8},"back":{"webp":"images/027-3-back.webp","raw":null,"srcKb":null,"webpKb":79.9}},{"no":"028-1","rawNo":"28-1","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"霉菌与蘑菇","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"主题","scene":"青霉和蘑菇对照","front":{"webp":"images/028-1-front.webp","raw":null,"srcKb":null,"webpKb":81.9},"back":{"webp":"images/028-1-back.webp","raw":null,"srcKb":null,"webpKb":91.2}},{"no":"028-2","rawNo":"28-2","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"青霉菌丝与孢子","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"局部或对比","scene":"青霉的菌丝与孢子","front":{"webp":"images/028-2-front.webp","raw":null,"srcKb":null,"webpKb":79},"back":{"webp":"images/028-2-back.webp","raw":null,"srcKb":null,"webpKb":96.6}},{"no":"028-3","rawNo":"28-3","batch":"后续","unit":"微生物","topic":"霉菌与蘑菇","title":"菌丝与子实体","metaText":"微观世界 · N","question":"蘑菇露出地面的部分和地下菌丝有什么关系？","kind":"情境或过程","scene":"林地剖面中菌丝和子实体的连接","front":{"webp":"images/028-3-front.webp","raw":null,"srcKb":null,"webpKb":99.4},"back":{"webp":"images/028-3-back.webp","raw":null,"srcKb":null,"webpKb":101.1}},{"no":"029-1","rawNo":"29-1","batch":"后续","unit":"微生物","topic":"病毒","title":"病毒","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"主题","scene":"烟草花叶病毒外形","front":{"webp":"images/029-1-front.webp","raw":null,"srcKb":null,"webpKb":73.6},"back":{"webp":"images/029-1-back.webp","raw":null,"srcKb":null,"webpKb":90.3}},{"no":"029-2","rawNo":"29-2","batch":"后续","unit":"微生物","topic":"病毒","title":"外壳与遗传物质","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"局部或对比","scene":"外壳与内部遗传物质示意","front":{"webp":"images/029-2-front.webp","raw":null,"srcKb":null,"webpKb":87.9},"back":{"webp":"images/029-2-back.webp","raw":null,"srcKb":null,"webpKb":85.3}},{"no":"029-3","rawNo":"29-3","batch":"后续","unit":"微生物","topic":"病毒","title":"微观尺度","metaText":"微观世界 · N","question":"病毒和细菌在结构上有什么区别？","kind":"情境或过程","scene":"叶片、叶肉细胞与病毒的尺度对比","front":{"webp":"images/029-3-front.webp","raw":null,"srcKb":null,"webpKb":79.4},"back":{"webp":"images/029-3-back.webp","raw":null,"srcKb":null,"webpKb":90.3}},{"no":"030-1","rawNo":"30-1","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"生物分类","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"主题","scene":"家猫从动物界到种的七级分类","front":{"webp":"images/030-1-front.webp","raw":null,"srcKb":null,"webpKb":911.9},"back":{"webp":"images/030-1-back.webp","raw":null,"srcKb":null,"webpKb":933.3}},{"no":"030-2","rawNo":"30-2","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"科属种对照","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"局部或对比","scene":"家猫与虎的科、属、种对照","front":{"webp":"images/030-2-front.webp","raw":null,"srcKb":null,"webpKb":87.4},"back":{"webp":"images/030-2-back.webp","raw":null,"srcKb":null,"webpKb":89.7}},{"no":"030-3","rawNo":"30-3","batch":"后续","unit":"生物分类","topic":"从界到种的分类图谱","title":"分类树","metaText":"动物王国 · N","question":"家猫与虎从哪一级开始分属不同类群？","kind":"情境或过程","scene":"把家猫、虎和家犬放进同一棵分类树","front":{"webp":"images/030-3-front.webp","raw":null,"srcKb":null,"webpKb":85.4},"back":{"webp":"images/030-3-back.webp","raw":null,"srcKb":null,"webpKb":88.6}}];
-const STORAGE_KEY = 'bio_card_review_v1';
-const STATUS_LABELS = {
-  pending: '待审核',
-  ok: '已通过',
-  front: '仅修正面',
-  back: '仅修背面',
-  redo: '需重画',
-};
+'use strict';
 
-let state = {};
-try {
-  state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-} catch { state = {}; }
+const data = JSON.parse(document.getElementById('reviewData').textContent);
+const cards = data.cards;
+const byNo = new Map(cards.map((card) => [card.no, card]));
+const sides = ['front', 'back'];
+const names = { front: '正面', back: '背面' };
+const statusNames = { pending: '待审核', ok: '已通过', fix: '需修改', redraw: '需重画', changed: '图片已更新', missing: '缺图' };
+const tags = { layout: '边框 / Logo', text: '文字', art: '插画 / 透视', science: '知识 / 标注' };
+const stateKey = 'bio_card_review_v2';
+const legacyKey = 'bio_card_review_v1';
+const $ = (id) => document.getElementById(id);
+const escape = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const noteText = (value) => typeof value === 'string' ? value.slice(0, 1600) : '';
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function normalizeFace(value) {
+  return {
+    status: ['pending', 'ok', 'fix', 'redraw'].includes(value?.status) ? value.status : 'pending',
+    note: noteText(value?.note),
+    tags: Array.isArray(value?.tags) ? Array.from(new Set(value.tags.filter((tag) => Object.hasOwn(tags, tag)))) : [],
+    revision: typeof value?.revision === 'string' && /^[a-f0-9]{12}$/.test(value.revision) ? value.revision : null,
+  };
 }
 
-function getReview(no) {
-  return state[no] || { status: 'pending', note: '' };
-}
-
-function setReview(no, patch) {
-  state[no] = { ...getReview(no), ...patch };
-  saveState();
-  renderStats();
-  const box = document.querySelector(`.card-box[data-no="${no}"]`);
-  if (box) {
-    box.className = 'card-box st-' + state[no].status;
-    box.querySelectorAll('.review-bar button').forEach((btn) => {
-      const st = btn.dataset.st;
-      btn.className = state[no].status === st ? 'sel-' + st : '';
-    });
+function normalizeRecord(value) {
+  if (value.front || value.back) {
+    return { front: normalizeFace(value.front), back: normalizeFace(value.back), note: noteText(value.note) };
   }
-  updateTopicBadges();
+  const status = value.status;
+  return {
+    front: normalizeFace({ status: ({ ok: 'ok', front: 'fix', back: 'ok', redo: 'redraw' })[status] }),
+    back: normalizeFace({ status: ({ ok: 'ok', front: 'ok', back: 'fix', redo: 'redraw' })[status] }),
+    note: noteText(value.note),
+  };
 }
 
-const units = ['全部', ...Array.from(new Set(CARDS.map((c) => c.unit)))];
-let activeUnit = '全部';
-let activeStatus = 'all';
-let query = '';
-let allCollapsed = false;
-let flatVisible = [];
-let lbIndex = -1;
-let lbSide = 'front';
-
-function renderUnitTabs() {
-  const wrap = document.getElementById('unitTabs');
-  wrap.innerHTML = units.map((u) => {
-    const count = u === '全部' ? CARDS.length : CARDS.filter((c) => c.unit === u).length;
-    return `<button class="${u === activeUnit ? 'active' : ''}" data-unit="${u}">${u} (${count})</button>`;
-  }).join('');
-  wrap.querySelectorAll('button').forEach((btn) => {
-    btn.onclick = () => {
-      activeUnit = btn.dataset.unit;
-      renderUnitTabs();
-      renderMain();
-    };
-  });
+function importRecords(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('请选择审核记录的 JSON 文件。');
+  if (payload.schema !== undefined && payload.schema !== 'bio-card-review/2') throw new Error('这个文件不是审核记录备份。');
+  if (payload.schema && payload.term !== data.term) throw new Error('这份备份属于其他册次。');
+  const records = payload.schema ? payload.reviews : payload;
+  if (!records || typeof records !== 'object' || Array.isArray(records)) throw new Error('备份中没有审核记录。');
+  const found = Object.entries(records).filter(([no, record]) => byNo.has(no) && record && typeof record === 'object' && !Array.isArray(record));
+  return Object.fromEntries(found.map(([no, record]) => [no, normalizeRecord(record)]));
 }
 
-function renderStats() {
-  let ok = 0, issue = 0, pending = 0;
-  for (const c of CARDS) {
-    const st = getReview(c.no).status;
-    if (st === 'ok') ok += 1;
-    else if (st === 'pending') pending += 1;
-    else issue += 1;
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey) ?? localStorage.getItem(legacyKey);
+    return raw ? importRecords(JSON.parse(raw)) : {};
+  } catch {
+    return {};
   }
-  document.getElementById('stats').innerHTML = `
-    <span class="pill ok">已通过 ${ok} / ${CARDS.length}</span>
-    <span class="pill bad">需修改 ${issue}</span>
-    <span class="pill pending">待审核 ${pending}</span>
-  `;
 }
 
-function updateTopicBadges() {
-  document.querySelectorAll('.topic-group').forEach((grp) => {
-    const nos = grp.dataset.nos.split(',');
-    const ok = nos.filter((n) => getReview(n).status === 'ok').length;
-    const issue = nos.filter((n) => ['front','back','redo'].includes(getReview(n).status)).length;
-    const badge = grp.querySelector('.topic-progress');
-    if (badge) badge.textContent = `通过 ${ok}/${nos.length}${issue ? ` · 需改 ${issue}` : ''}`;
-  });
+let state = loadState();
+let visible = [];
+let openByDefault = true;
+const topicOpen = new Map();
+let current = null;
+let currentSide = 'front';
+let zoomIndex = 0;
+let formSnapshot = '';
+let saveMessage = '';
+let outputName = '';
+let outputKind = 'markdown';
+
+function notify(message) {
+  const el = $('message');
+  el.textContent = message;
+  el.hidden = !message;
 }
 
-function matchesFilter(c) {
-  if (activeUnit !== '全部' && c.unit !== activeUnit) return false;
-  const st = getReview(c.no).status;
-  if (activeStatus === 'issue') {
-    if (!['front', 'back', 'redo'].includes(st)) return false;
-  } else if (activeStatus !== 'all' && st !== activeStatus) {
+function persist() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ schema: 'bio-card-review/2', term: data.term, reviews: state }));
+    if (saveMessage) { saveMessage = ''; notify(''); }
+    return true;
+  } catch {
+    saveMessage = '浏览器无法保存记录。请在关闭前导出备份。';
+    notify(saveMessage);
     return false;
   }
-  if (query) {
-    const hay = `${c.no} ${c.unit} ${c.topic} ${c.title} ${c.scene} ${c.question} ${getReview(c.no).note}`.toLowerCase();
-    if (!hay.includes(query)) return false;
-  }
-  return true;
 }
 
-function renderMain() {
-  const filtered = CARDS.filter(matchesFilter);
-  flatVisible = filtered;
-  const app = document.getElementById('app');
-  if (filtered.length === 0) {
-    app.innerHTML = '<p style="text-align:center;color:var(--muted);padding:48px 0">当前筛选条件下没有匹配的卡牌。</p>';
-    return;
-  }
+function recordFor(card) {
+  return state[card.no] ?? normalizeRecord({});
+}
 
-  // 按 板块 -> 专题 分组
-  const byUnit = new Map();
-  for (const c of filtered) {
-    if (!byUnit.has(c.unit)) byUnit.set(c.unit, new Map());
-    const tMap = byUnit.get(c.unit);
-    if (!tMap.has(c.topic)) tMap.set(c.topic, []);
-    tMap.get(c.topic).push(c);
-  }
+function statusFor(card, side) {
+  if (!card[side]) return 'missing';
+  const rec = recordFor(card)[side];
+  if (rec.revision && card[side].revision && rec.revision !== card[side].revision) return 'changed';
+  return rec.status;
+}
 
-  let html = '';
-  for (const [unitName, topicMap] of byUnit) {
-    const unitCount = Array.from(topicMap.values()).reduce((s, arr) => s + arr.length, 0);
-    html += `<section class="unit-section">
-      <div class="unit-header">
-        <div class="unit-title">${unitName}</div>
-        <div class="sub">${topicMap.size} 个专题 · ${unitCount} 张卡</div>
-      </div>`;
-    for (const [topicName, list] of topicMap) {
-      const nos = list.map((x) => x.no).join(',');
-      html += `<div class="topic-group ${allCollapsed ? 'collapsed' : ''}" data-nos="${nos}">
-        <div class="topic-head">
-          <div class="topic-head-left">
-            <span class="topic-name">${topicName}</span>
-            <span class="topic-q">${list[0].question}</span>
-          </div>
-          <div class="topic-head-right">
-            <span class="topic-progress"></span>
-            <button class="pass-group-btn" data-nos="${nos}" style="padding:3px 8px;font-size:11px">本组全通过</button>
-          </div>
-        </div>
-        <div class="topic-body">`;
-      for (const c of list) {
-        const rev = getReview(c.no);
-        const fHtml = c.front
-          ? `<div class="img-wrap" data-no="${c.no}" data-side="front">
-              <img src="${c.front.webp}" loading="lazy" alt="${c.no} 正面">
-              <span class="side-tag">正面</span>
-              <span class="kb-tag">${c.front.webpKb} KB</span>
-            </div>`
-          : '<div class="img-wrap" style="display:flex;align-items:center;justify-content:center;color:var(--bad)">缺正面</div>';
-        const bHtml = c.back
-          ? `<div class="img-wrap" data-no="${c.no}" data-side="back">
-              <img src="${c.back.webp}" loading="lazy" alt="${c.no} 背面">
-              <span class="side-tag">背面</span>
-              <span class="kb-tag">${c.back.webpKb} KB</span>
-            </div>`
-          : '<div class="img-wrap" style="display:flex;align-items:center;justify-content:center;color:var(--bad)">缺背面</div>';
-        html += `<div class="card-box st-${rev.status}" data-no="${c.no}">
-          <div class="card-meta">
-            <div>
-              <div><span class="card-no">${c.no}</span> <span class="card-title">${c.title}</span></div>
-              <div class="card-desc">${c.kind} · ${c.scene}</div>
-            </div>
-            <div class="size-badge">${c.batch}</div>
-          </div>
-          <div class="pair">${fHtml}${bHtml}</div>
-          <div class="review-bar">
-            <button data-st="ok" class="${rev.status==='ok'?'sel-ok':''}">✓ 通过</button>
-            <button data-st="front" class="${rev.status==='front'?'sel-front':''}">修正面</button>
-            <button data-st="back" class="${rev.status==='back'?'sel-back':''}">修背面</button>
-            <button data-st="redo" class="${rev.status==='redo'?'sel-redo':''}">需重画</button>
-          </div>
-          <input class="note-input" type="text" value="${(rev.note || '').replace(/"/g, '&quot;')}" placeholder="记录问题（如：错字、引线偏移、生物结构不对）...">
-        </div>`;
-      }
-      html += '</div></div>';
-    }
-    html += '</section>';
-  }
-  app.innerHTML = html;
+function cardStatus(card) {
+  const statuses = sides.map((side) => statusFor(card, side));
+  if (statuses.includes('missing')) return 'missing';
+  if (statuses.includes('changed')) return 'changed';
+  if (statuses.includes('fix') || statuses.includes('redraw')) return 'issue';
+  return statuses.every((status) => status === 'ok') ? 'ok' : 'pending';
+}
 
-  // Bind events
-  app.querySelectorAll('.topic-head').forEach((head) => {
-    head.onclick = (e) => {
-      if (e.target.closest('.pass-group-btn')) return;
-      head.parentElement.classList.toggle('collapsed');
-    };
-  });
-  app.querySelectorAll('.pass-group-btn').forEach((btn) => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      btn.dataset.nos.split(',').forEach((no) => setReview(no, { status: 'ok' }));
-    };
-  });
-  app.querySelectorAll('.card-box').forEach((box) => {
-    const no = box.dataset.no;
-    box.querySelectorAll('.review-bar button').forEach((btn) => {
-      btn.onclick = () => {
-        const cur = getReview(no).status;
-        setReview(no, { status: cur === btn.dataset.st ? 'pending' : btn.dataset.st });
-      };
+function matches(card) {
+  const unit = $('unit').value;
+  const filter = $('status').value;
+  if (unit && unit !== card.unit) return false;
+  if (filter === 'issue') {
+    if (!sides.some((side) => ['fix', 'redraw'].includes(statusFor(card, side)))) return false;
+  } else if (filter && cardStatus(card) !== filter && !(filter === 'changed' && sides.some((side) => statusFor(card, side) === 'changed'))) return false;
+  const q = $('query').value.trim().toLowerCase();
+  const rec = recordFor(card);
+  return !q || [card.no, card.rawNo, card.title, card.topic, card.unit, card.scene, card.question, rec.note, rec.front.note, rec.back.note].join(' ').toLowerCase().includes(q);
+}
+
+function archivePath(card, stage) {
+  return stage + '/cards/' + data.term + '/' + card.no + '/<版本>/';
+}
+
+function faceMarkup(card, side) {
+  const image = card[side];
+  const status = statusFor(card, side);
+  const title = card.no + ' ' + card.title + ' ' + names[side];
+  return '<button class="face" type="button" data-card="' + card.no + '" data-side="' + side + '" aria-label="' + escape(title) + '">' +
+    (image ? '<img src="' + escape(image.webp) + '" loading="lazy" alt="' + escape(title) + '">' : '<span class="missing">暂无审核图</span>') +
+    '<span class="side-head"><span>' + names[side] + '</span><span class="state-' + status + '">' + statusNames[status] + '</span></span></button>';
+}
+
+function cardMarkup(card) {
+  const rec = recordFor(card);
+  const note = [rec.note, rec.front.note && '正面 · ' + rec.front.note, rec.back.note && '背面 · ' + rec.back.note].filter(Boolean).join(' / ');
+  return '<article class="card"><div class="card-meta"><h3><span class="number">' + card.no + '</span>' + escape(card.title) +
+    '</h3><span class="meta">' + escape(card.metaText) + '</span></div><div class="sides">' +
+    sides.map((side) => faceMarkup(card, side)).join('') + '</div><p class="card-note">' + escape(note) + '</p></article>';
+}
+
+function render() {
+  const totals = { ok: 0, issue: 0, pending: 0, changed: 0, missing: 0 };
+  for (const card of cards) totals[cardStatus(card)]++;
+  $('stats').innerHTML = [['ok','两面通过'], ['issue','需返修'], ['pending','待审核'], ['changed','待复核'], ['missing','缺图']].filter(([key]) => key !== 'missing' || totals.missing).map(([key, title]) =>
+    '<div class="stat ' + key + '"><strong>' + totals[key] + '</strong><span>' + title + '</span></div>'
+  ).join('');
+  visible = cards.filter(matches);
+  $('resultCount').textContent = '显示 ' + visible.length + ' / ' + cards.length + ' 张卡';
+  const groups = new Map();
+  for (const card of visible) {
+    const key = card.unit + ' / ' + card.topic;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(card);
+  }
+  $('groups').innerHTML = groups.size ? Array.from(groups, ([key, items]) => {
+    const passed = items.filter((item) => cardStatus(item) === 'ok').length;
+    return '<details class="topic" data-topic="' + escape(key) + '"' + ((topicOpen.get(key) ?? openByDefault) ? ' open' : '') + '><summary><strong>' +
+      escape(items[0].topic) + '</strong><small>' + escape(items[0].unit + ' · ' + items[0].question) +
+      '</small><span>通过 ' + passed + ' / ' + items.length + '</span></summary><div class="topic-actions"><button type="button" data-approve-topic="' + escape(key) + '">本组全通过</button></div><div class="cards">' + items.map(cardMarkup).join('') + '</div></details>';
+  }).join('') : '<p class="empty">没有符合当前筛选条件的卡片。</p>';
+}
+
+function formValue() {
+  return {
+    status: $('faceStatus').value,
+    note: $('faceNote').value,
+    tags: Array.from($('issueTags').querySelectorAll('input:checked'), (input) => input.value),
+    sharedNote: $('legacyNote').value,
+  };
+}
+
+function saveFace(force = false) {
+  if (!current) return;
+  const value = formValue();
+  if (!force && JSON.stringify(value) === formSnapshot) return;
+  const rec = recordFor(current);
+  state[current.no] = { ...rec, note: noteText(value.sharedNote), [currentSide]: normalizeFace({
+    ...value, revision: current[currentSide]?.revision,
+  }) };
+  formSnapshot = JSON.stringify(value);
+  $('inspectMessage').textContent = persist() ? '已保存当前面' : saveMessage;
+  render();
+}
+
+function renderZoom() {
+  const presets = [0, 100, 150, 200];
+  const value = presets[zoomIndex];
+  $('zoom').textContent = value ? value + '% 宽度' : '适合窗口';
+  if (value) { $('viewer').dataset.zoom = String(value); $('viewer').style.setProperty('--zoom', value + '%'); }
+  else delete $('viewer').dataset.zoom;
+  $('viewer').scrollTop = 0;
+  $('viewer').scrollLeft = 0;
+}
+
+function renderInspector() {
+  const card = current;
+  const image = card[currentSide];
+  const rec = recordFor(card);
+  const face = rec[currentSide];
+  const status = statusFor(card, currentSide);
+  $('inspectTitle').textContent = card.no + ' · ' + card.title;
+  $('inspectMeta').textContent = card.unit + ' / ' + card.topic + ' · ' + names[currentSide];
+  $('focusQuestion').textContent = card.question;
+  const picture = $('picture');
+  picture.hidden = !image;
+  picture.alt = card.title + ' · ' + names[currentSide];
+  if (image) picture.src = image.webp;
+  else picture.removeAttribute('src');
+  $('missingPicture').hidden = Boolean(image);
+  $('missingPicture').textContent = names[currentSide] + '暂无审核图';
+  $('showFront').setAttribute('aria-pressed', String(currentSide === 'front'));
+  $('showBack').setAttribute('aria-pressed', String(currentSide === 'back'));
+  $('sourcePath').textContent = '制作原图  ' + archivePath(card, '01-source');
+  $('compositePath').textContent = '全尺寸成品  ' + archivePath(card, '02-composited');
+  const png = $('localPng');
+  png.hidden = !image?.raw;
+  if (image?.raw) png.href = image.raw;
+  else png.removeAttribute('href');
+  $('faceStatus').value = status === 'changed' ? 'pending' : face.status;
+  $('faceStatus').querySelector('[value=ok]').disabled = !image;
+  $('passPair').disabled = !card.front || !card.back;
+  $('faceNote').value = face.note;
+  $('legacyNoteLabel').hidden = !rec.note;
+  $('legacyNote').value = rec.note;
+  $('issueTags').querySelectorAll('input').forEach((box) => { box.checked = face.tags.includes(box.value); });
+  $('inspectMessage').textContent = '';
+  $('revisionInfo').textContent = status === 'changed' ? '这面图片已更新。旧备注已保留，请复核后再判定。' :
+    (image ? '审核图版本 ' + image.revision + ' · ' + image.webpKb + ' KB' : '可记录补图要求。');
+  syncNavigation();
+  formSnapshot = JSON.stringify(formValue());
+  renderZoom();
+}
+
+function syncNavigation() {
+  $('previous').disabled = browseIndex <= 0;
+  $('next').disabled = browseIndex >= browseList.length - 1;
+}
+
+let browseList = [];
+let browseIndex = 0;
+function openInspector(no, side) {
+  current = byNo.get(no);
+  if (!current) return;
+  browseList = visible.slice();
+  browseIndex = browseList.findIndex((card) => card.no === no);
+  currentSide = side;
+  zoomIndex = 0;
+  renderInspector();
+  $('inspector').showModal();
+  $('faceStatus').focus();
+}
+
+function shiftCard(delta) {
+  const index = browseIndex + delta;
+  if (!browseList[index]) return;
+  saveFace();
+  browseIndex = index;
+  current = browseList[index];
+  zoomIndex = 0;
+  renderInspector();
+}
+
+function setSide(side) {
+  if (currentSide === side) return;
+  saveFace();
+  currentSide = side;
+  zoomIndex = 0;
+  renderInspector();
+}
+
+function issueRows() {
+  return cards.flatMap((card) => {
+    const rec = recordFor(card);
+    return sides.flatMap((side) => {
+      const status = statusFor(card, side);
+      const face = rec[side];
+      const action = status === 'missing' ? (['fix', 'redraw'].includes(face.status) ? face.status : 'generate') : status;
+      if (!['fix', 'redraw', 'generate'].includes(action)) return [];
+      return [{
+        cardNo: card.no, title: card.title, unit: card.unit, topic: card.topic,
+        question: card.question, scene: card.scene, side, action,
+        issueTags: face.tags, note: face.note, cardNote: rec.note,
+        previewRevision: card[side]?.revision ?? null,
+        preview: card[side] ? 'review/' + card[side].webp : null,
+        sourceDirectory: archivePath(card, '01-source'),
+        composedDirectory: archivePath(card, '02-composited'),
+        localComposedFile: 'cards/' + card.no + '/' + card.no + '-' + side + '.png',
+      }];
     });
-    const input = box.querySelector('.note-input');
-    input.oninput = () => setReview(no, { note: input.value });
-    box.querySelectorAll('.img-wrap[data-no]').forEach((el) => {
-      el.onclick = () => openLightbox(el.dataset.no, el.dataset.side);
-    });
   });
-  updateTopicBadges();
 }
 
-function openLightbox(no, side) {
-  lbIndex = flatVisible.findIndex((c) => c.no === no);
-  lbSide = side;
-  renderLightbox();
-  document.getElementById('lightbox').classList.add('open');
+function handoffMd(items) {
+  const changed = cards.reduce((sum, card) => sum + sides.filter((side) => statusFor(card, side) === 'changed').length, 0);
+  const ok = cards.filter((card) => cardStatus(card) === 'ok').length;
+  const lines = ['# 生物博物志卡牌返修清单', '', '七年级上册 · 通过 ' + ok + ' / ' + cards.length + ' 张 · 本次返修 ' + items.length + ' 面' + (changed ? ' · 图片已更新待复核 ' + changed + ' 面' : ''), ''];
+  if (!items.length) lines.push('当前没有待返修或补图的卡面。');
+  for (const item of items) {
+    const heading = item.action === 'generate' ? '补图' : statusNames[item.action];
+    lines.push('- **' + item.cardNo + ' ' + item.title + '** · ' + names[item.side] + ' · ' + heading);
+    if (item.issueTags.length) lines.push('  - ' + item.issueTags.map((key) => tags[key]).join('、'));
+    if (item.note) lines.push('  - ' + item.note.replace(/\r?\n/g, '\n    '));
+    if (item.cardNote) lines.push('  - 整卡备注 · ' + item.cardNote.replace(/\r?\n/g, '\n    '));
+    lines.push('  - 本地成品 `' + item.localComposedFile + '`');
+  }
+  return lines.join('\n');
 }
 
-function renderLightbox() {
-  if (lbIndex < 0 || lbIndex >= flatVisible.length) return;
-  const c = flatVisible[lbIndex];
-  const imgData = c[lbSide];
-  const rev = getReview(c.no);
-  document.getElementById('lbTitle').textContent =
-    `${c.no} ${c.title}（${lbSide === 'front' ? '正面' : '背面'} · ${STATUS_LABELS[rev.status]}） [${lbIndex + 1}/${flatVisible.length}]`;
-  const image = document.getElementById('lbImg');
-  const link = document.getElementById('lbRawLink');
-  if (imgData) image.src = imgData.webp;
-  else image.removeAttribute('src');
-  link.hidden = !imgData?.raw;
-  if (imgData?.raw) link.href = imgData.raw;
-  else link.removeAttribute('href');
+function exportFormat(kind) {
+  outputKind = kind;
+  const items = issueRows();
+  const json = kind === 'json';
+  $('exportTitle').textContent = json ? '导出出图任务' : '导出返修清单';
+  $('exportMd').setAttribute('aria-pressed', String(!json));
+  $('exportJson').setAttribute('aria-pressed', String(json));
+  $('output').value = json ? JSON.stringify({ schema: 'bio-card-rework/1', term: data.term, tasks: items }, null, 2) : handoffMd(items);
+  outputName = json ? 'card-rework-tasks.json' : 'card-review-issues.md';
 }
 
-document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('open');
-document.getElementById('lbFlip').onclick = () => { lbSide = lbSide === 'front' ? 'back' : 'front'; renderLightbox(); };
-document.getElementById('lbPrev').onclick = () => { if (lbIndex > 0) { lbIndex -= 1; renderLightbox(); } };
-document.getElementById('lbNext').onclick = () => { if (lbIndex < flatVisible.length - 1) { lbIndex += 1; renderLightbox(); } };
-document.getElementById('lbMarkOk').onclick = () => { setReview(flatVisible[lbIndex].no, { status: 'ok' }); renderLightbox(); };
-document.getElementById('lbMarkFront').onclick = () => { setReview(flatVisible[lbIndex].no, { status: 'front' }); renderLightbox(); };
-document.getElementById('lbMarkBack').onclick = () => { setReview(flatVisible[lbIndex].no, { status: 'back' }); renderLightbox(); };
-document.getElementById('lbMarkRedo').onclick = () => { setReview(flatVisible[lbIndex].no, { status: 'redo' }); renderLightbox(); };
-
-document.addEventListener('keydown', (e) => {
-  const lb = document.getElementById('lightbox');
-  if (!lb.classList.contains('open')) return;
-  if (e.key === 'Escape') lb.classList.remove('open');
-  else if (e.key === 'ArrowLeft') document.getElementById('lbPrev').click();
-  else if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
-  else if (e.key === ' ') { e.preventDefault(); document.getElementById('lbFlip').click(); }
-  else if (e.key === '1') document.getElementById('lbMarkOk').click();
-  else if (e.key === '2') document.getElementById('lbMarkFront').click();
-  else if (e.key === '3') document.getElementById('lbMarkBack').click();
-  else if (e.key === '4') document.getElementById('lbMarkRedo').click();
+$('about').textContent = cards.length + ' 张收藏卡 · ' + data.totalWebpMiB + ' MiB 审核图 · 进度保存在当前浏览器';
+for (const unit of new Set(cards.map((card) => card.unit))) $('unit').add(new Option(unit, unit));
+$('query').addEventListener('input', render);
+$('unit').addEventListener('change', render);
+$('status').addEventListener('change', render);
+$('collapse').onclick = () => {
+  openByDefault = !Array.from($('groups').querySelectorAll('details')).some((topic) => topic.open);
+  topicOpen.clear();
+  $('collapse').textContent = openByDefault ? '折叠专题' : '展开专题';
+  render();
+};
+$('groups').addEventListener('toggle', (event) => {
+  const topic = event.target;
+  if (topic.matches('details[data-topic]')) topicOpen.set(topic.dataset.topic, topic.open);
+}, true);
+$('groups').onclick = (event) => {
+  const button = event.target.closest('[data-card][data-side]');
+  if (button) { openInspector(button.dataset.card, button.dataset.side); return; }
+  const batch = event.target.closest('[data-approve-topic]');
+  if (!batch) return;
+  const items = visible.filter((card) => card.unit + ' / ' + card.topic === batch.dataset.approveTopic && card.front && card.back);
+  if (!items.length) { notify('本组尚无正反面齐全的卡片。'); return; }
+  if (!confirm('将当前显示的 ' + items.length + ' 张完整卡片标记为两面通过？')) return;
+  for (const card of items) approvePair(card);
+  if (persist()) notify('已通过 ' + items.length + ' 张卡。');
+  render();
+};
+$('picture').onerror = () => {
+  $('picture').hidden = true;
+  $('missingPicture').textContent = '审核图加载失败。请检查图片文件。';
+  $('missingPicture').hidden = false;
+  $('faceStatus').querySelector('[value=ok]').disabled = true;
+  $('passPair').disabled = true;
+};
+$('reviewForm').onsubmit = (event) => { event.preventDefault(); saveFace(true); };
+$('previous').onclick = () => shiftCard(-1);
+$('next').onclick = () => shiftCard(1);
+$('showFront').onclick = () => setSide('front');
+$('showBack').onclick = () => setSide('back');
+$('zoom').onclick = () => { zoomIndex = (zoomIndex + 1) % 4; renderZoom(); };
+$('closeInspect').onclick = () => $('inspector').close();
+$('inspector').addEventListener('close', () => {
+  saveFace();
+  if (current) $('groups').querySelector('[data-card="' + current.no + '"][data-side="' + currentSide + '"]')?.focus();
+  current = null;
 });
-
-document.getElementById('statusFilter').onchange = (e) => { activeStatus = e.target.value; renderMain(); };
-document.getElementById('searchInput').oninput = (e) => { query = e.target.value.trim().toLowerCase(); renderMain(); };
-document.getElementById('toggleAllBtn').onclick = (e) => {
-  allCollapsed = !allCollapsed;
-  e.target.textContent = allCollapsed ? '全部展开' : '全部折叠';
-  document.querySelectorAll('.topic-group').forEach((g) => g.classList.toggle('collapsed', allCollapsed));
-};
-
-let exportFileName = 'review-report.md';
-function showModal(title, text, fileName) {
-  exportFileName = fileName;
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('exportText').value = text;
-  document.getElementById('exportModal').classList.add('open');
+$('inspector').addEventListener('keydown', (event) => {
+  if (event.target.closest('input,textarea,select,button,a') || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft') shiftCard(-1);
+  if (event.key === 'ArrowRight') shiftCard(1);
+});
+function approvePair(card) {
+  const rec = recordFor(card);
+  state[card.no] = { ...rec,
+    front: { ...rec.front, status: 'ok', revision: card.front.revision },
+    back: { ...rec.back, status: 'ok', revision: card.back.revision },
+  };
 }
-document.getElementById('modalClose').onclick = () => document.getElementById('exportModal').classList.remove('open');
-document.getElementById('copyBtn').onclick = () => {
-  navigator.clipboard.writeText(document.getElementById('exportText').value);
-  document.getElementById('copyBtn').textContent = '已复制 ✓';
-  setTimeout(() => { document.getElementById('copyBtn').textContent = '复制到剪贴板'; }, 1500);
+$('passPair').onclick = () => {
+  if (!current?.front || !current.back) return;
+  saveFace();
+  approvePair(current);
+  persist();
+  render();
+  renderInspector();
+  $('inspectMessage').textContent = saveMessage || '已保存两面通过';
 };
-document.getElementById('downloadBtn').onclick = () => {
-  const blob = new Blob([document.getElementById('exportText').value], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = exportFileName;
-  a.click();
+$('export').onclick = () => {
+  $('exportFormats').hidden = false;
+  $('exportFeedback').textContent = '';
+  exportFormat('markdown');
+  $('exportDialog').showModal();
 };
-
-document.getElementById('exportMdBtn').onclick = () => {
-  const issues = CARDS.filter((c) => ['front', 'back', 'redo'].includes(getReview(c.no).status));
-  const okCount = CARDS.filter((c) => getReview(c.no).status === 'ok').length;
-  const lines = [
-    `# 生物博物志卡牌审核修改清单`,
-    ``,
-    `- 总卡数：${CARDS.length}｜已通过：${okCount}｜需修改：${issues.length}`,
-    ``,
-  ];
-  if (issues.length === 0) {
-    lines.push('当前没有标记“需修改”的卡牌。');
-  } else {
-    for (const c of issues) {
-      const r = getReview(c.no);
-      lines.push(`- **${c.no} ${c.title}**（${c.unit} / ${c.topic}）— [${STATUS_LABELS[r.status]}]${r.note ? '：' + r.note : ''}`);
-    }
+$('backup').onclick = () => {
+  outputName = 'card-review-backup.json';
+  outputKind = 'json';
+  $('exportFormats').hidden = true;
+  $('exportTitle').textContent = '备份审核记录';
+  $('exportFeedback').textContent = '';
+  $('output').value = JSON.stringify({ schema: 'bio-card-review/2', term: data.term, reviews: state }, null, 2);
+  $('exportDialog').showModal();
+};
+$('exportMd').onclick = () => exportFormat('markdown');
+$('exportJson').onclick = () => exportFormat('json');
+$('closeExport').onclick = () => $('exportDialog').close();
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('output').value);
+    $('exportFeedback').textContent = '已复制';
+  } catch {
+    $('output').select();
+    $('exportFeedback').textContent = '已选中，可手动复制。';
   }
-  showModal('导出修改清单（Markdown）', lines.join('\n'), 'card-review-issues.md');
+};
+$('download').onclick = () => {
+  const blob = new Blob([$('output').value], { type: outputKind === 'json' ? 'application/json' : 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = outputName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('restore').onclick = () => $('importFile').click();
+$('importFile').onchange = async (event) => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const incoming = importRecords(JSON.parse(await file.text()));
+    const count = Object.keys(incoming).length;
+    if (!count) { notify('备份中没有可导入的卡片记录。'); return; }
+    const conflicts = Object.keys(incoming).filter((no) => state[no] && JSON.stringify(incoming[no]) !== JSON.stringify(state[no]));
+    if (conflicts.length && !confirm('导入会替换 ' + conflicts.length + ' 张卡的现有审核记录。继续吗？')) return;
+    state = { ...state, ...incoming };
+    if (persist()) notify('已导入 ' + count + ' 张卡的审核记录。');
+    render();
+  } catch (error) {
+    notify(error.message || '导入失败。');
+  }
 };
 
-document.getElementById('exportJsonBtn').onclick = () => {
-  showModal('导出完整审核记录（JSON）', JSON.stringify(state, null, 2), 'card-review-backup.json');
-};
+render();
 
-renderUnitTabs();
-renderStats();
-renderMain();
 </script>
 </body>
 </html>
