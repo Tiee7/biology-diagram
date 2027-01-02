@@ -4,7 +4,7 @@
 
 | 位置 | 内容 | 是否进小程序包 |
 | --- | --- | --- |
-| `cards/<卡号>/` | 制作原图 PNG（1003×1569，约 2–3MB/张，共 13 卡 26 幅） | 否（仓库留存） |
+| `cards/<卡号>/` | 制作原图 PNG（1003×1569，约 2–3MB/张，共 96 卡 192 幅） | 否（不入 Git，统一存 Google Drive；本地工作区保留） |
 | `card-cdn/cards/` | 高清卡面 WebP（760px 宽，按需下载） | 否（静态托管） |
 | `card-cdn/content/bundle.json` | 公开内容库：展馆、稀有度、26 张卡的知识文案、78 道小测、13 组卡面资产映射 | 否（静态托管） |
 
@@ -51,7 +51,7 @@
 
 ## 新增 / 更新一张卡面
 
-1. 把正反面 PNG 放到 `cards/<卡号>/<卡号>-front.png`、`<卡号>-back.png`。
+1. 把正反面 PNG 放到 `cards/<卡号>/<卡号>-front.png`、`<卡号>-back.png`（该目录已被 `.gitignore` 忽略，完成后另行上传 Google Drive）。
 2. 生成高清 WebP（需要 `cwebp`，macOS：`brew install webp`）：
    ```sh
    node scripts/build-card-assets.mjs              # 全量重建

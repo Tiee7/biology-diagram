@@ -1,6 +1,9 @@
 # Local-only reference cards, original logo, working briefs and proofs
 /.biology-card-local/
 
+# Original card PNG masters stay local; published card images live in card-cdn/
+cards/**/*.png
+
 # OS / WorkBuddy local state / npm dependencies
 .DS_Store
 miniprogram/node_modules/
