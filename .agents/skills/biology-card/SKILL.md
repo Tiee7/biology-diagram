@@ -28,6 +28,8 @@ description: 为「小初高生物博物志」制作、续画或校对双面生�
 
 ## 生成与一致性检查
 
+已编号的七上卡牌优先使用[七上提示词库](../../../docs/card-prompts/README.md)。用 `node scripts/export-card-prompts.cjs --card 001-4 --side front` 提取指定面。需要调整专题细节时，更新资料 JSON 并重新导出文档。
+
 1. 把卡片资料保存到 JSON，参考 [001-1](examples/001-1.json)。运行 `node scripts/brief.cjs <卡片.json>` 生成两份源图提示词。
 2. 分面生图，按 1054 × 1674 px 的含出血比例构图。四周各向外留 36 px，仅延展纸纹和底色。保存完整源图。运行项目根目录下的 `node scripts/compose-card.mjs --card <卡片.json> --art <源图.png> --side front --source-bleed` 合成正面。制作背面时传 `--side back`。合成使用本地透明原标，缺少原标时保留位置。审核和展示使用 982 × 1602 px 的裁切版。需印刷时，正反面从同一份资料和对应源图加 `--print` 单独输出。只有无出血的旧源图才省略 `--source-bleed`。统一按 300 DPI 四边各 3 mm 出血（每边 36 px），印刷版为 1054 × 1674 px。命令和检查见[印刷出血](../../../docs/card-composition.md#印刷出血)。
 3. 对照同一对母版，按规范末尾的检查表逐项检查。错误只修对应那一面或相应区域，已经通过的另一面保持不动。批量制作先检查首对，再固定版式逐张制作，避免以次生图作为下一轮模板。

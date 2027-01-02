@@ -18,6 +18,7 @@
 - [卡牌审核台](review/index.html) 按专题浏览正反面、记录返修并导出出图任务。备份、导入和版本复核见[审核流程](docs/review.md)。
 - [七年级上册选题清单](docs/topics.md) 按专题查找观察问题和每幅图要画的内容。
 - [逐图制作表](data/illustrations.csv) 每幅图占一行，可按批次、主题和图别筛选。
+- [七上卡牌提示词](docs/card-prompts/README.md) 收录 96 张卡的正反面生图提示词。
 - [图解制作规范](docs/production.md) 说明画幅、标注、无水印原图和品牌版的排版要求。
 - [《植物细胞》和《裸子植物》样稿](docs/examples.md) 收录两张样图的中文文案、引线位置与构图说明。
 
