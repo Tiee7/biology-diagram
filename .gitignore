@@ -10,3 +10,5 @@ miniprogram/node_modules/
 .workbuddy/
 miniprogram/.workbuddy/
 .wbapp_*.genie
+
+/scripts/card-compositor/node_modules/

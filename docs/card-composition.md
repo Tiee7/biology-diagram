@@ -1,0 +1,26 @@
+# 收藏卡源图与合成
+
+生成画面与固定排字分开。按[归档规则](image-archive.md)保存源图、成品和所用资料的版本。
+
+| 项目 | 正面 | 背面 |
+| --- | --- | --- |
+| 生图 | 主体插画、背景、属于科学对象的细节 | 科普正文、图解、标注、引线 |
+| 合成 | 系列名、中文标题、英文标题、编号、边框、Logo | 中文标题、编号、边框、Logo |
+| 等级 | 根据资料叠加指定等级，普通 N 卡留纸纹 | 同正面 |
+| 省略 | | 系列名、英文标题 |
+
+成品画布为 982 × 1602 px。正面系列名左对齐至 x 212，位于 y 85 附近，双语标题的中心分别为 (491, 1201) 和 (491, 1314)。背面中文标题左对齐至 x 57，位于 y 105 附近，源图知识句从下方开始。编号左对齐至 x 135，位于 y 1490 附近。两面 Logo 的右下锚点为 (872, 1540)。
+
+## 使用
+
+需要 Node.js 18+、ImageMagick 7 的 `magick` 命令和两款本地字体。字体可通过命令参数指定，默认用 `.biology-card-local/fonts/gbsn00lp.ttf` 与 `.biology-card-local/fonts/EBGaramond-Regular.ttf`。前者可取自 [AR PL SungtiL GB](https://github.com/deepin-community/fonts-arphic-gbsn00lp)，后者可取自 [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond)，下载的可变 TTF 也可以通过 `--latin-font` 使用。把项目原始透明 Logo 放在 `.biology-card-local/logo.png`，也可以传 `--logo`。
+
+```sh
+npm install --prefix scripts/card-compositor
+
+node .agents/skills/biology-card/scripts/brief.cjs .agents/skills/biology-card/examples/001-1.json
+node scripts/compose-card.mjs --card .agents/skills/biology-card/examples/001-1.json \
+  --art .biology-card-local/001-1-front-art.png --side front
+```
+
+`--side back` 合成背面。默认写到 `cards/<卡号>/<卡号>-<面>.png`，也可用 `--out` 指定位置。`--frame` 可使用同尺寸的 SVG 边框。插画整体靠边时可以在资料里调低 `frontArtScale`，如 [001-4](../.agents/skills/biology-card/examples/001-4.json) 使用 `0.93`。这个值只影响插画，所有文字和边框仍按同一位置叠加。
