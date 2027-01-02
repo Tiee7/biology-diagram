@@ -15,11 +15,13 @@ const defaultFrame = path.join(root, 'scripts', 'card-compositor', 'n-front-1.0.
 const options = Object.fromEntries(['card', 'art', 'out', 'side', 'frame', 'logo', 'chinese-font', 'latin-font'].map(key => [key, { type: 'string' }]));
 options.help = { type: 'boolean' };
 options.print = { type: 'boolean' };
+options['source-bleed'] = { type: 'boolean' };
 
 function run(argv) {
   const { values } = parseArgs({ args: argv, options });
   if (values.help) {
-    console.log('node scripts/compose-card.mjs --card CARD.json --art ART.png [--side front|back] [--print] [--out CARD.png]');
+    console.log('node scripts/compose-card.mjs --card CARD.json --art ART.png [--side front|back] [--source-bleed] [--print] [--out CARD.png]');
+    console.log('--source-bleed 表示源图已包含四边出血区域。');
     console.log('可选：--logo LOGO.png --frame FRAME.svg --chinese-font FONT.ttf --latin-font FONT.ttf');
     return;
   }
@@ -75,8 +77,11 @@ function run(argv) {
     const size = canvas.width + 'x' + canvas.height;
     const trimOffset = '+' + canvas.bleed + '+' + canvas.bleed;
     const [sourceWidth, sourceHeight] = magick(['identify', '-ping', '-format', '%w %h', artFile + '[0]']).trim().split(/\s+/).map(Number);
-    const { scale, x, y } = artTransform(sourceWidth, sourceHeight, side === 'front' ? card.frontArtScale : 1);
-    const transform = [scale, 0, 0, scale, x + canvas.bleed, y + canvas.bleed].join(',');
+    const { scale, x, y } = artTransform(sourceWidth, sourceHeight, side === 'front' ? card.frontArtScale : 1, {
+      canvas,
+      sourceBleed: values['source-bleed'],
+    });
+    const transform = [scale, 0, 0, scale, x, y].join(',');
     const args = [
       artFile + '[0]', '-background', COLORS[side], '-alpha', 'remove', '-alpha', 'off',
       '-virtual-pixel', 'mirror', '-define', 'distort:viewport=' + size + '+0+0',

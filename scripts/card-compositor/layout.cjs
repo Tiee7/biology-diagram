@@ -44,10 +44,17 @@ function outputCanvas(print = false) {
   };
 }
 
-function artTransform(sourceWidth, sourceHeight, artScale = 1) {
+function artTransform(sourceWidth, sourceHeight, artScale = 1, { canvas = outputCanvas(), sourceBleed = false } = {}) {
   if (![sourceWidth, sourceHeight, artScale].every((value) => Number.isFinite(value) && value > 0)) throw new Error('插画尺寸或缩放无效');
-  const scale = Math.max(WIDTH / sourceWidth, HEIGHT / sourceHeight) * artScale;
-  return { scale, x: (WIDTH - sourceWidth * scale) / 2, y: (HEIGHT - sourceHeight * scale) / 2 };
+  const sourceCanvas = outputCanvas(sourceBleed);
+  const scale = Math.max(sourceCanvas.width / sourceWidth, sourceCanvas.height / sourceHeight) * (sourceBleed ? 1 : artScale);
+  // The same source pixels land on the trim area in both outputs.
+  const offset = canvas.bleed - sourceCanvas.bleed;
+  return {
+    scale,
+    x: (sourceCanvas.width - sourceWidth * scale) / 2 + offset,
+    y: (sourceCanvas.height - sourceHeight * scale) / 2 + offset,
+  };
 }
 
 function textPath(font, text, { x, y, width, height, tracking = 0, align = 'left' }) {
