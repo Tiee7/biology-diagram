@@ -417,22 +417,76 @@ $('download').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-$('restore').onclick = () => $('importFile').click();
+let importReadVersion = 0;
+
+function importFeedback(message, error = false) {
+  const feedback = $('importFeedback');
+  feedback.textContent = message;
+  feedback.toggleAttribute('data-error', error);
+}
+
+$('restore').onclick = () => {
+  importReadVersion++;
+  $('importForm').reset();
+  $('applyImport').disabled = false;
+  importFeedback('');
+  $('importDialog').showModal();
+  $('importText').focus();
+};
+$('closeImport').onclick = () => $('importDialog').close();
+$('importDialog').addEventListener('close', () => { importReadVersion++; });
+$('importText').oninput = () => {
+  importReadVersion++;
+  $('importFile').value = '';
+  $('applyImport').disabled = false;
+  importFeedback('');
+};
 $('importFile').onchange = async (event) => {
   const [file] = event.target.files;
-  event.target.value = '';
   if (!file) return;
+  const version = ++importReadVersion;
+  $('applyImport').disabled = true;
+  importFeedback('正在读取文件…');
   try {
-    const incoming = importRecords(JSON.parse(await file.text()));
+    const content = await file.text();
+    if (version !== importReadVersion || !$('importDialog').open) return;
+    $('importText').value = content;
+    importFeedback('已载入 ' + file.name + '。确认内容后点击「导入记录」。');
+  } catch {
+    if (version === importReadVersion) importFeedback('文件无法读取。请重新选择，或粘贴 JSON 内容。', true);
+  } finally {
+    if (version === importReadVersion) {
+      $('applyImport').disabled = false;
+      event.target.value = '';
+    }
+  }
+};
+$('importForm').onsubmit = (event) => {
+  event.preventDefault();
+  const input = $('importText');
+  const raw = input.value.trim();
+  if (!raw) { importFeedback('请输入 JSON 内容，或在下方选择备份文件。', true); input.focus(); return; }
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    importFeedback('JSON 格式有误，请检查内容是否完整。', true);
+    input.focus();
+    return;
+  }
+  try {
+    const incoming = importRecords(payload);
     const count = Object.keys(incoming).length;
-    if (!count) { notify('备份中没有可导入的卡片记录。'); return; }
+    if (!count) { importFeedback('备份中没有可导入的卡片记录。', true); return; }
     const conflicts = Object.keys(incoming).filter((no) => state[no] && JSON.stringify(incoming[no]) !== JSON.stringify(state[no]));
     if (conflicts.length && !confirm('导入会替换 ' + conflicts.length + ' 张卡的现有审核记录。继续吗？')) return;
     state = { ...state, ...incoming };
-    if (persist()) notify('已导入 ' + count + ' 张卡的审核记录。');
+    const saved = persist();
+    $('importDialog').close();
+    if (saved) notify('已导入 ' + count + ' 张卡的审核记录。');
     render();
   } catch (error) {
-    notify(error.message || '导入失败。');
+    importFeedback(error.message || '导入失败。', true);
   }
 };
 

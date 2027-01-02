@@ -43,6 +43,9 @@ dialog::backdrop{background:#07110bdc} .dialog-head{justify-content:space-betwee
 fieldset{border:1px solid var(--line);border-radius:8px;padding:9px;margin:0} legend{color:var(--muted);font-size:12px} fieldset label{display:inline-flex!important;align-items:center;gap:3px;margin-right:8px;line-height:28px}
 .editor textarea,.export-body textarea{width:100%;resize:vertical}.editor textarea{min-height:76px} details.archive{font-size:12px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere} details.archive p{margin-top:6px}.editor .side-actions{justify-content:space-between}
 button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)} .small{font-size:12px}.toast{min-height:18px;color:var(--gold);padding-bottom:16px} .export-body{padding:14px}.export-body textarea{min-height:240px;font:13px ui-monospace,monospace}.export-body .exports{justify-content:flex-end;margin-top:12px}
+.import-body{display:grid;gap:12px}.import-body label{display:grid;gap:6px}.import-body textarea{min-height:190px}
+.import-file{min-width:0;width:100%;padding:8px}.import-file::file-selector-button{margin-right:10px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--paper);cursor:pointer}
+#importFeedback[data-error]{color:var(--alert)}
 @media(max-width:720px){.workflow{grid-template-columns:1fr;gap:12px}.stats{justify-content:flex-start}.stat{max-width:none}.inspect{grid-template-columns:1fr}.viewer{max-height:43dvh}.viewer img{max-height:43dvh}.topic summary small{display:none}.dialog-head{padding:9px 12px}.dialog-head button{min-height:34px}.side-head{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -55,7 +58,6 @@ button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)} .small{f
       <button type="button" id="backup">备份记录</button>
       <button type="button" id="restore">导入记录</button>
       <button type="button" id="export" class="primary">导出返修单</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
 </header>
@@ -119,6 +121,17 @@ button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)} .small{f
     <textarea id="output" readonly rows="14" aria-label="导出内容"></textarea>
     <div class="exports"><span id="exportFeedback" role="status"></span><button type="button" id="copy">复制</button><button type="button" id="download" class="primary">下载</button></div>
   </div>
+</dialog>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <header class="dialog-head"><h2 id="importTitle">导入审核记录</h2><button type="button" id="closeImport">关闭</button></header>
+  <form class="export-body import-body" id="importForm">
+    <label for="importText">粘贴或输入审核记录 JSON</label>
+    <textarea id="importText" rows="10" spellcheck="false" placeholder="在这里粘贴审核记录备份的内容"></textarea>
+    <label for="importFile">或选择审核记录文件</label>
+    <input class="import-file" type="file" id="importFile" accept=".json,application/json">
+    <p id="importFeedback" class="small muted" role="status"></p>
+    <div class="exports"><button type="submit" class="primary" id="applyImport">导入记录</button></div>
+  </form>
 </dialog>
 <script type="application/json" id="reviewData"><!-- REVIEW_DATA --></script>
 <script>
