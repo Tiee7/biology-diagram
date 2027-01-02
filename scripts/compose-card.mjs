@@ -74,7 +74,7 @@ function run(argv) {
     const transform = [scale, 0, 0, scale, x, y].join(',');
     const args = [
       artFile + '[0]', '-background', COLORS[side], '-alpha', 'remove', '-alpha', 'off',
-      '-virtual-pixel', 'edge', '-define', 'distort:viewport=' + size + '+0+0',
+      '-virtual-pixel', 'mirror', '-define', 'distort:viewport=' + size + '+0+0',
       '-distort', 'AffineProjection', transform, '+repage',
       '-gravity', 'northwest',
       '(', '-background', 'none', frameSvgPath, '-resize', size + '!', ')', '-compose', 'over', '-composite',

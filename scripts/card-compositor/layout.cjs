@@ -4,7 +4,7 @@ const WIDTH = 982;
 const HEIGHT = 1602;
 const FRONT_INK = '#efd7a3';
 const BACK_INK = '#12391e';
-const LOGO = { width: 401, height: 126, right: 872, bottom: 1540 };
+const LOGO = { width: 401, height: 126, right: 864, bottom: 1530 };
 const COLORS = { front: '#032416', back: '#fff6e3' };
 const RARITIES = ['N', 'R', 'SR', 'SSR'];
 
