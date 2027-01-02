@@ -130,8 +130,7 @@ function faceMarkup(card, side) {
 function cardMarkup(card) {
   const rec = recordFor(card);
   const note = [rec.note, rec.front.note && '正面 · ' + rec.front.note, rec.back.note && '背面 · ' + rec.back.note].filter(Boolean).join(' / ');
-  const className = cardStatus(card) === 'ok' ? 'card is-approved' : 'card';
-  return '<article class="' + className + '"><div class="card-meta"><h3><span class="number">' + card.no + '</span>' + escape(card.title) +
+  return '<article class="card" data-status="' + cardStatus(card) + '"><div class="card-meta"><h3><span class="number">' + card.no + '</span>' + escape(card.title) +
     '</h3><span class="meta">' + escape(card.metaText) + '</span></div><div class="sides">' +
     sides.map((side) => faceMarkup(card, side)).join('') + '</div><p class="card-note">' + escape(note) + '</p></article>';
 }
@@ -245,7 +244,18 @@ function openInspector(no, side) {
   zoomIndex = 0;
   renderInspector();
   $('inspector').showModal();
-  $('faceStatus').focus();
+  $('inspector').focus();
+}
+
+function quickMark(status) {
+  if (!current) return;
+  if (status === 'ok' && !current[currentSide]) {
+    $('inspectMessage').textContent = '当前面暂无审核图，不能标为通过';
+    return;
+  }
+  $('faceStatus').value = status;
+  saveFace(true);
+  $('inspectMessage').textContent = saveMessage || (names[currentSide] + '已标为「' + statusNames[status] + '」');
 }
 
 function shiftCard(delta) {
@@ -354,6 +364,7 @@ $('previous').onclick = () => shiftCard(-1);
 $('next').onclick = () => shiftCard(1);
 $('showFront').onclick = () => setSide('front');
 $('showBack').onclick = () => setSide('back');
+$('flipSide').onclick = () => setSide(currentSide === 'front' ? 'back' : 'front');
 $('zoom').onclick = () => { zoomIndex = (zoomIndex + 1) % 4; renderZoom(); };
 $('closeInspect').onclick = () => $('inspector').close();
 $('inspector').addEventListener('close', () => {
@@ -362,9 +373,18 @@ $('inspector').addEventListener('close', () => {
   current = null;
 });
 $('inspector').addEventListener('keydown', (event) => {
-  if (event.target.closest('input,textarea,select,button,a') || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.key === 'ArrowLeft') shiftCard(-1);
-  if (event.key === 'ArrowRight') shiftCard(1);
+  if (event.ctrlKey || event.altKey || event.metaKey) return;
+  const target = event.target;
+  if (target.closest('textarea, input[type="text"], input[type="search"]')) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); shiftCard(-1); }
+  else if (event.key === 'ArrowRight') { event.preventDefault(); shiftCard(1); }
+  else if (event.code === 'Space' || event.key === ' ') { event.preventDefault(); setSide(currentSide === 'front' ? 'back' : 'front'); }
+  else if (event.key === '1') { event.preventDefault(); quickMark('ok'); }
+  else if (event.key === '2') { event.preventDefault(); quickMark('fix'); }
+  else if (event.key === '3') { event.preventDefault(); quickMark('redraw'); }
+  else if (event.key === '4') { event.preventDefault(); $('passPair').click(); }
+  else if (event.key === '0') { event.preventDefault(); quickMark('pending'); }
+  else if (event.key === 'z' || event.key === 'Z') { event.preventDefault(); $('zoom').click(); }
 });
 function approvePair(card) {
   const rec = recordFor(card);
